@@ -822,6 +822,34 @@ tileFill(37, (x,y) => {
   mkT('arrow', (x,y) => { if(x >= 3 && x <= 12 && y === 15 - x) return [cl(130+nz(10)), cl(96+nz(10)), cl(52+nz(8))]; if((x === 13 && y <= 3 && y >= 1) || (y === 1 && x >= 12 && x <= 14) || (x === 12 && y === 2) || (x === 13 && y === 2)) return [190,190,198]; if((x >= 2 && x <= 4 && y >= 11 && y <= 14 && x + y !== 15 + 4) && !(x === 2 && y === 11) ) return [236,236,240]; return null; });
   mkT('compass', (x,y) => { const d = Math.hypot(x-7.5, y-7.5); if(d > 6.6) return null; if(d > 5.4) return [cl(120+nz(10)), cl(120+nz(10)), cl(128+nz(10))]; const nd = Math.abs((x-7.5) + (y-7.5)) < 1.2 && x < 11 && x > 4; return nd ? ((x + y) < 15 ? [220,40,40] : [235,235,235]) : [cl(46+nz(8)), cl(46+nz(8)), cl(54+nz(8))]; });
   mkT('clock', (x,y) => { const d = Math.hypot(x-7.5, y-7.5); if(d > 6.6) return null; if(d > 5.4) return [cl(240+nz(10)), cl(200+nz(10)), cl(60+nz(10))]; const hand = (x === 8 && y >= 3 && y <= 8) || (y === 8 && x >= 8 && x <= 11); return hand ? [250,250,250] : [cl(30+nz(8)), cl(30+nz(8)), cl(70+nz(10))]; });
+
+  // ---- v23: naye blocks aur items ke tiles ----
+  mkT('mud', speck(62,48,42,[44,34,30],[84,66,56],.2,70)); mkT('mudbricks', brickT(112,84,68,.64)); mkT('packedmud', flat(130,98,72,8));
+  mkT('prismarine', speck(92,176,154,[70,144,128],[116,200,176],.24,71)); mkT('prisbricks', brickT(96,178,156,.62)); mkT('darkprism', speck(54,96,82,[38,70,60],[70,118,100],.22,72));
+  mkT('sealantern', (x,y) => { const e = (x < 2 || x > 13 || y < 2 || y > 13), c = (x >= 6 && x <= 9 && y >= 6 && y <= 9), n = nz(6); return e ? [cl(170+n), cl(212+n), cl(200+n)] : c ? [cl(255), cl(255), cl(250)] : [cl(200+n), cl(236+n), cl(228+n)]; });
+  mkT('tc_white', flat(210,178,160,5)); mkT('tc_orange', flat(162,84,38,5)); mkT('tc_yellow', flat(186,134,36,5)); mkT('tc_red', flat(144,62,46,5)); mkT('tc_brown', flat(78,52,36,5)); mkT('tc_lgray', flat(136,108,98,5));
+  mkT('copperblk', metalT(192,108,80)); mkT('copperexp', metalT(160,124,102)); mkT('copperwea', metalT(108,152,110)); mkT('copperoxi', metalT(82,162,132));
+  mkT('boneblk', (x,y) => { const n = nz(5), l = (x % 5 === 0) ? 22 : 0; return [cl(228+n-l), cl(224+n-l), cl(204+n-l)]; });
+  mkT('sponge', speck(198,196,72,[150,150,42],[224,222,104],.3,73));
+  for(const k in WC) mkT('conc_' + k, flat(WC[k][0]*.96, WC[k][1]*.96, WC[k][2]*.96, 3));
+  const circ = (cx, cy, r) => (x, y) => Math.hypot(x - cx, y - cy) < r;
+  mkT('i_apple', (x,y) => { if(circ(7.5,9,5)(x,y)){ const n = nz(10); return [cl(210+n), cl(30+n), cl(30+n)]; } if(x >= 7 && x <= 8 && y >= 2 && y <= 4) return [110,70,30]; if(x >= 9 && x <= 11 && y === 3) return [70,160,50]; return null; });
+  mkT('i_gapple', (x,y) => { if(circ(7.5,9,5)(x,y)){ const n = nz(10); return [cl(252+n), cl(206+n), cl(60+n)]; } if(x >= 7 && x <= 8 && y >= 2 && y <= 4) return [110,70,30]; if(x >= 9 && x <= 11 && y === 3) return [70,160,50]; return null; });
+  mkT('i_cookie', (x,y) => { if(!circ(7.5,8,5.4)(x,y)) return null; const chip = hs(x,y,80) < .2; return chip ? [70,40,20] : [cl(206+nz(10)), cl(146+nz(10)), cl(74+nz(8))]; });
+  mkT('i_pie', (x,y) => { const d = Math.hypot(x-7.5, y-8); if(d > 6) return null; if(d > 4.6) return [cl(214+nz(8)), cl(160+nz(8)), cl(84+nz(8))]; return [cl(220+nz(8)), cl(120+nz(8)), cl(40+nz(8))]; });
+  mkT('i_paper', (x,y) => (x >= 3 && x <= 12 && y >= 2 && y <= 13) ? ((y % 3 === 0 && x > 4 && x < 11) ? [170,170,180] : [cl(240+nz(6)), cl(240+nz(6)), cl(236+nz(6))]) : null);
+  mkT('i_book', (x,y) => { if(!(x >= 3 && x <= 12 && y >= 2 && y <= 13)) return null; if(x >= 11) return [236,232,220]; if(x === 3) return [70,36,16]; return (x >= 6 && x <= 9 && y >= 5 && y <= 7) ? [220,190,60] : [cl(120+nz(8)), cl(66+nz(8)), cl(34+nz(6))]; });
+  mkT('i_string', (x,y) => (Math.abs((x + y) - 15) <= 0 || Math.abs((x - y)) === 0 && false) ? [236,236,236] : ((x + y === 14 || x + y === 16) && hs(x,y,81) < .3 ? [200,200,200] : null));
+  mkT('i_feather', (x,y) => { const d = (x + y) - 15; if(Math.abs(d) <= 1 && x > 3 && x < 12) return d === 0 ? [200,200,206] : [cl(244+nz(6)), cl(244+nz(6)), cl(248+nz(6))]; if(d === 2 && x > 6 && x < 12) return [236,236,240]; return null; });
+  mkT('i_sugar', (x,y) => (y >= 7 && y <= 13 && Math.abs(x - 7.5) <= (y - 6)*.8) ? [cl(246+nz(8)), cl(246+nz(8)), cl(250+nz(4))] : null);
+  mkT('i_brick', (x,y) => (x >= 2 && x <= 13 && y >= 5 && y <= 10) ? (((x + (y > 7 ? 3 : 0)) % 6 === 0 || y === 7) ? [190,170,150] : [cl(176+nz(10)), cl(88+nz(8)), cl(68+nz(8))]) : null);
+  mkT('i_inug', (x,y) => (x >= 5 && x <= 10 && y >= 7 && y <= 9) ? [cl(222+nz(8)), cl(222+nz(8)), cl(226+nz(8))] : null);
+  mkT('i_gnug', (x,y) => (x >= 5 && x <= 10 && y >= 7 && y <= 9) ? [cl(252+nz(4)), cl(210+nz(8)), cl(64+nz(8))] : null);
+  mkT('i_clay', (x,y) => circ(7.5,8,4.6)(x,y) ? [cl(160+nz(8)), cl(166+nz(8)), cl(180+nz(8))] : null);
+  mkT('i_egg', (x,y) => { const d = Math.hypot((x-7.5)*1.2, (y-8.5)*.85); return d < 4.4 ? [cl(238+nz(6)), cl(226+nz(6)), cl(196+nz(6))] : null; });
+  mkT('i_spyglass', (x,y) => { const d = (x + y) - 15; if(Math.abs(d) <= 1 && x > 2 && x < 13){ if(x > 9) return [cl(200+nz(8)), cl(150+nz(8)), cl(60+nz(8))]; if(x < 5) return [150,100,50]; return [cl(190+nz(8)), cl(120+nz(8)), cl(50+nz(8))]; } return null; });
+  mkT('i_lantern', (x,y) => { if(x >= 4 && x <= 11 && y >= 4 && y <= 12){ const e = (x === 4 || x === 11 || y === 4 || y === 12); return e ? [60,60,66] : [cl(255), cl(220+nz(10)), cl(110+nz(10))]; } if(x >= 6 && x <= 9 && y === 3) return [60,60,66]; return null; });
+  mkT('i_trident', (x,y) => { if(x === 7 || x === 8){ if(y >= 5) return [cl(90+nz(8)), cl(60+nz(8)), cl(34+nz(6))]; } if((x === 4 || x === 11 || x === 7 || x === 8) && y >= 1 && y <= 5) return [cl(60+nz(8)), cl(190+nz(8)), cl(170+nz(8))]; if(y === 5 && x >= 4 && x <= 11) return [cl(60+nz(8)), cl(190+nz(8)), cl(170+nz(8))]; return null; });
 }
 const tex = new THREE.CanvasTexture(atlas);
 
@@ -1660,8 +1688,10 @@ function structAt(rx, rz){
     let type = null;
     if(bi === 3 && gy > SEA+1 && !river) type = r2 < .45 ? 'pyramid' : 'well';
     else if(bi === 5 && gy > SEA+1) type = r2 < .3 ? 'igloo' : null;
-    else if(bi === 7 && gy < SEA-5) type = 'wreck';
-    else if(bi !== 6 && bi !== 7 && gy > SEA+1 && !river) type = r2 < .5 ? 'dungeon' : r2 < .8 ? 'portal' : (bi === 9 ? 'well' : 'dungeon');
+    else if(bi === 7 && gy < SEA-5) type = (gy > SEA-14 && r2 < .5) ? 'ruin' : 'wreck';
+    else if(bi === 2 && gy > SEA+1 && !river) type = r2 < .6 ? 'temple' : 'dungeon';
+    else if(bi === 13 && gy > SEA && !river) type = r2 < .7 ? 'hut' : 'dungeon';
+    else if(bi !== 6 && bi !== 7 && gy > SEA+1 && !river) type = r2 < .35 ? 'dungeon' : r2 < .6 ? 'portal' : (r2 < .85 && (bi === 0 || bi === 8 || bi === 9 || bi === 1)) ? 'outpost' : (bi === 9 ? 'well' : 'dungeon');
     if(type){
       for(let a=-1; a<=1 && type; a++) for(let b=-1; b<=1; b++){
         const v = villageAt(Math.floor(X/RC) + a, Math.floor(Z/RC) + b);
@@ -1777,6 +1807,58 @@ function stampStructs(x0, z0, X0, Z0){
       }
       for(let y=2; y<=7; y++) put(cx, gy+y, cz, LOG);
       chest(cx+2, gy+2, cz, R);
+    } else if(T === 'temple'){
+      const hw = 5;
+      for(let dz=-hw; dz<=hw; dz++) for(let dx=-hw; dx<=hw; dx++){
+        const X = cx+dx, Z = cz+dz; if(!inCh(X, Z)) continue;
+        const e = Math.max(Math.abs(dx), Math.abs(dz)), nh = nat(X, Z);
+        for(let y=nh+1; y<gy; y++) put(X, y, Z, COBBLE);
+        const mv = (a, b2) => hash(X*5 + a, Z*3 + b2) < .4 ? NBK.mossyc : COBBLE;
+        put(X, gy, Z, mv(1, 2));
+        for(let y=1; y<=4; y++) put(X, gy+y, Z, e === hw ? mv(y, 7) : AIR);
+        put(X, gy+5, Z, mv(9, 4));
+        if(e <= 3){ for(let y=6; y<=8; y++) put(X, gy+y, Z, e === 3 ? mv(y, 5) : AIR); put(X, gy+9, Z, mv(2, 6)); }
+        if(e === hw && Math.abs(dx) === hw && Math.abs(dz) === hw) for(let y=1; y<=6; y++) put(X, gy+y, Z, NBK.mossyc);
+        if(dx === 0 && dz === hw){ put(X, gy+1, Z, AIR); put(X, gy+2, Z, AIR); }
+      }
+      chest(cx-3, gy+1, cz-3, R); chest(cx+3, gy+1, cz-3, R); put(cx, gy+1, cz-3, TORCH);
+      put(cx, gy+6, cz, TORCH); chest(cx, gy+6, cz+2, R);
+    } else if(T === 'hut'){
+      for(let dz=-3; dz<=3; dz++) for(let dx=-3; dx<=3; dx++){
+        const X = cx+dx, Z = cz+dz; if(!inCh(X, Z)) continue;
+        const e = Math.max(Math.abs(dx), Math.abs(dz)), cor = Math.abs(dx) === 3 && Math.abs(dz) === 3, nh = nat(X, Z);
+        if(cor) for(let y=nh+1; y<=gy+3; y++) put(X, y, Z, LOG);
+        put(X, gy+3, Z, NBK.sprucep);
+        for(let y=4; y<=6; y++) put(X, gy+y, Z, cor ? LOG : (e === 3 ? ((y === 5 && (dx + dz) % 2 === 0 && e === 3 && !(dz === 3 && dx === 0)) ? GLASS : NBK.sprucep) : AIR));
+        if(dz === 3 && dx === 0){ put(X, gy+4, Z, AIR); put(X, gy+5, Z, AIR); }
+        for(let k=0; k<=3; k++) if(e <= 3 - k) put(X, gy+7+k, Z, k === 0 ? LOG : NBK.sprucep);
+      }
+      put(cx-2, gy+4, cz-2, CTABLE); put(cx+2, gy+4, cz-2, FURNACE); put(cx, gy+6, cz, TORCH); put(cx+2, gy+4, cz+1, BREWSTAND);
+      chest(cx-2, gy+4, cz+1, R);
+    } else if(T === 'outpost'){
+      for(let dz=-3; dz<=3; dz++) for(let dx=-3; dx<=3; dx++){
+        const X = cx+dx, Z = cz+dz; if(!inCh(X, Z)) continue;
+        const e = Math.max(Math.abs(dx), Math.abs(dz)), cor = Math.abs(dx) === 2 && Math.abs(dz) === 2, nh = nat(X, Z);
+        if(e <= 3){ for(let y=nh+1; y<gy; y++) put(X, y, Z, COBBLE); put(X, gy, Z, e === 3 ? COBBLE : PLANKS); for(let y=1; y<=3; y++) if(e === 3 && ((dx + dz) & 1)) put(X, gy+y, Z, FENCE); }
+        if(e <= 2){
+          for(let y=1; y<=9; y++) put(X, gy+y, Z, cor ? LOG : (e === 2 ? ((y === 4 || y === 7) && e === 2 && !cor && (Math.abs(dx) + Math.abs(dz)) === 3 ? GLASS : COBBLE) : AIR));
+          put(X, gy+10, Z, PLANKS);
+          if(e === 2){ put(X, gy+11, Z, FENCE); }
+        }
+        if(dx === 0 && dz === 2){ put(X, gy+1, Z, AIR); put(X, gy+2, Z, AIR); }
+        if(e === 1 && dx === 0 && dz === 0) for(let y=1; y<=9; y++) put(X, gy+y, Z, LADDER0 + 2);
+      }
+      chest(cx-1, gy+9, cz-1, R); put(cx+1, gy+9, cz-1, TORCH);
+      if(inCh(cx, cz) && !peaceful){ spawnMob('skeleton', x0 + cx - X0 + .5, gy + 11.1, z0 + cz - Z0 + .5); spawnMob('skeleton', x0 + cx - X0 - 1 + .5, gy + 1.1, z0 + cz - Z0 + 3.5); }
+    } else if(T === 'ruin'){
+      for(let dz=-4; dz<=4; dz++) for(let dx=-4; dx<=4; dx++){
+        const X = cx+dx, Z = cz+dz; if(!inCh(X, Z)) continue;
+        const e = Math.max(Math.abs(dx), Math.abs(dz)), nh = nat(X, Z), rr = hash(X*7, Z*13);
+        if(e > 4) continue;
+        put(X, nh, Z, rr < .5 ? NBK.prisbricks : NBK.mudbricks);
+        if(e === 4 || (e === 2 && rr < .5)){ const hh = 1 + ((rr*9) | 0) % 4; for(let y=1; y<=hh; y++) put(X, nh+y, Z, rr < .3 ? NBK.darkprism : rr < .7 ? NBK.prisbricks : NBK.mudbricks); }
+      }
+      put(cx, nat(cx, cz)+1, cz, NBK.sealantern); chest(cx+1, nat(cx+1, cz)+1, cz, R);
     }
   }
 }
@@ -1796,7 +1878,7 @@ function villageHint(){
   return '   Gaon ' + arrows[((Math.round(a / (Math.PI/4)) % 8) + 8) % 8] + ' ' + Math.round(Math.sqrt(bd)) + 'm';
 }
 const TB_BIOME = {8:[1.3,1.05,.62], 9:[1.2,.95,.65], 10:[1,1.1,1.05], 11:[1.1,1.15,.85], 12:[.55,.8,.55], 13:[.5,.72,.52]};
-const BAD_BANDS = () => [NBK.terracotta, NBK.terracotta, NBK.redsandstone, NBK.terracotta, NBK.redsand, NBK.terracotta, NBK.terracotta, NBK.redsandstone];
+const BAD_BANDS = () => [NBK.terracotta, NBK.tc_orange, NBK.tc_white, NBK.terracotta, NBK.tc_yellow, NBK.tc_red, NBK.tc_brown, NBK.tc_lgray];
 function genChunk(cx, cz){
   if(dim === 1) return genNether(cx, cz);
   if(dim === 2) return genEnd(cx, cz);
@@ -2537,7 +2619,30 @@ function removeAnimal(a){
   scene.remove(a.grp);
   const i = animals.indexOf(a); if(i >= 0) animals.splice(i,1);
 }
+const vDoors = new Map();
+function vDoorProbe(a, mx, mz){
+  const L = Math.hypot(mx, mz) || 1, ux = mx/L, uz = mz/L;
+  for(const sd of [.5, .85]){
+    const X = Math.floor(a.x + ux*sd), Z = Math.floor(a.z + uz*sd);
+    for(const dy of [0, 1]){
+      const Y = Math.floor(a.y + .1) + dy, b = getB(X, Y, Z);
+      if(b >= DOORC && b <= DOORC + 3){ toggleDoor({x:X, y:Y, z:Z, b}); vDoors.set(X + ',' + Y + ',' + Z, 0); return; }
+    }
+  }
+}
+function vDoorTick(dt){
+  if(!vDoors.size) return;
+  for(const [k, t] of Array.from(vDoors)){
+    const p = k.split(',').map(Number), b = getB(p[0], p[1], p[2]);
+    if(!(b >= DOORO && b <= DOORO + 3)){ vDoors.delete(k); continue; }
+    if(t < 1.8){ vDoors.set(k, t + dt); continue; }
+    let near = Math.hypot(pos.x - p[0] - .5, pos.z - p[2] - .5) < 1.4;
+    for(const a of animals){ if(Math.abs(a.x - p[0] - .5) < 1.4 && Math.abs(a.z - p[2] - .5) < 1.4 && Math.abs(a.y - p[1]) < 2.2 && KINDS[a.kind].npc){ near = true; break; } }
+    if(!near){ toggleDoor({x:p[0], y:p[1], z:p[2], b}); vDoors.delete(k); }
+  }
+}
 function updateAnimals(dt){
+  vDoorTick(dt);
   for(let i=animals.length-1; i>=0; i--){
     const a = animals[i];
     if(!a) continue;
@@ -2588,6 +2693,7 @@ function updateAnimals(dt){
     const wet = getB(Math.floor(a.x), Math.floor(a.y + .2), Math.floor(a.z)) === WATER;
     if(wet) spd *= .5;
     let mx = -Math.sin(a.heading)*spd + a.kx, mz = -Math.cos(a.heading)*spd + a.kz;
+    if(a.kind === 'villager' && a.moving) vDoorProbe(a, mx, mz);
     a.kx *= Math.max(0, 1 - 6*dt); a.kz *= Math.max(0, 1 - 6*dt);
     let blocked = false;
     const nx = a.x + mx*dt; if(!animalHits(nx, a.y, a.z, K.r, K.h)) a.x = nx; else blocked = true;
@@ -3101,6 +3207,23 @@ ITEMTILE[SCRAP] = NT.scrap; ITEMTILE[NINGOT] = NT.ningot; ITEMTILE[SHEARS] = NT.
 ITEM_IDS.push(SCRAP, NINGOT, SHEARS, BOW, ARROW);
 const COMPASS = nid++, CLOCK = nid++;
 NAMES[COMPASS] = 'Compass (Disha)'; NAMES[CLOCK] = 'Clock (Ghadi)'; ITEMTILE[COMPASS] = NT.compass; ITEMTILE[CLOCK] = NT.clock; ITEM_IDS.push(COMPASS, CLOCK);
+// ---- v23: naye block aur items ----
+{
+  const D = (k, n, t, h, c, col) => defB(k, n, U3(NT[t]), h, c, col);
+  D('mud', 'Mud (Keechad)', 'mud', .6, 2, 0x3e302a); D('mudbricks', 'Mud Bricks', 'mudbricks', 1.8, 0, 0x70543e); D('packedmud', 'Packed Mud', 'packedmud', 1.2, 2, 0x82624a);
+  D('prismarine', 'Prismarine', 'prismarine', 1.8, 0, 0x5cb09a); D('prisbricks', 'Prismarine Bricks', 'prisbricks', 1.8, 0, 0x60b29c); D('darkprism', 'Dark Prismarine', 'darkprism', 1.8, 0, 0x36604f);
+  D('sealantern', 'Sea Lantern', 'sealantern', .6, 0, 0xc8ece4);
+  D('tc_white', 'White Terracotta', 'tc_white', 1.4, 0, 0xd2b2a0); D('tc_orange', 'Orange Terracotta', 'tc_orange', 1.4, 0, 0xa25426); D('tc_yellow', 'Yellow Terracotta', 'tc_yellow', 1.4, 0, 0xba8624);
+  D('tc_red', 'Red Terracotta', 'tc_red', 1.4, 0, 0x903e2e); D('tc_brown', 'Brown Terracotta', 'tc_brown', 1.4, 0, 0x4e3424); D('tc_lgray', 'Light Gray Terracotta', 'tc_lgray', 1.4, 0, 0x886c62);
+  D('copperblk', 'Copper Block', 'copperblk', 2.2, 0, 0xc06c50); D('copperexp', 'Exposed Copper', 'copperexp', 2.2, 0, 0xa07c66); D('copperwea', 'Weathered Copper', 'copperwea', 2.2, 0, 0x6c986e); D('copperoxi', 'Oxidized Copper', 'copperoxi', 2.2, 0, 0x52a284);
+  D('boneblk', 'Bone Block', 'boneblk', 1.8, 0, 0xe4e0cc); D('sponge', 'Sponge', 'sponge', .6, 2, 0xc6c448);
+  for(const k of Object.keys(NBK).filter(q => q.indexOf('wool_') === 0).map(q => q.slice(5))) D('conc_' + k, k.charAt(0).toUpperCase() + k.slice(1) + ' Concrete', 'conc_' + k, 1.8, 0, BLOCK_COLOR[NBK['wool_' + k]]);
+}
+const NI = {};
+[['apple', 'Apple (Seb)', 'i_apple'], ['gapple', 'Golden Apple', 'i_gapple'], ['cookie', 'Cookie', 'i_cookie'], ['pie', 'Pumpkin Pie', 'i_pie'], ['paper', 'Paper (Kagaz)', 'i_paper'], ['book', 'Book (Kitab)', 'i_book'],
+ ['string', 'String (Dhaga)', 'i_string'], ['feather', 'Feather (Par)', 'i_feather'], ['sugar', 'Sugar (Cheeni)', 'i_sugar'], ['brickI', 'Brick (Eent)', 'i_brick'], ['inug', 'Iron Nugget', 'i_inug'], ['gnug', 'Gold Nugget', 'i_gnug'],
+ ['clayball', 'Clay Ball', 'i_clay'], ['egg', 'Egg (Anda)', 'i_egg'], ['spyglass', 'Spyglass (Doorbeen)', 'i_spyglass'], ['lantern', 'Lantern', 'i_lantern'], ['trident', 'Trident', 'i_trident']
+].forEach(([k, nm, t]) => { const id = nid++; NI[k] = id; NAMES[id] = nm; ITEMTILE[id] = NT[t]; ITEM_IDS.push(id); });
 // naye tool/block ke recipe helpers neeche
 const icons = {};
 for(const id of ITEM_IDS) icons[id] = iconURL(id);
@@ -3180,7 +3303,7 @@ let invTab = 'inv', catSel = 0;
 const CATS = ['Sab', 'Blocks', 'Tools', 'Armor', 'Khana', 'Redstone', 'Items'];
 const catOf = id => {
   if(isArmor(id)) return 3;
-  if((id >= 44 && id <= 60) || TXI[id] || id === SHEARS || id === BOW || id === ARROW || id === FISHROD || id === FLINTSTEEL || id === BUCKET || id === WBUCKET || id === LAVABUCKET || id === COMPASS || id === CLOCK || id === BOAT) return 2;
+  if((id >= 44 && id <= 60) || id === NI.spyglass || id === NI.trident || id === NI.lantern || TXI[id] || id === SHEARS || id === BOW || id === ARROW || id === FISHROD || id === FLINTSTEEL || id === BUCKET || id === WBUCKET || id === LAVABUCKET || id === COMPASS || id === CLOCK || id === BOAT) return 2;
   if(FOOD[id] !== undefined || (id >= P_HEAL && id <= P_FIRE)) return 4;
   if([REDSTONE, LEVER, LAMP, PISTON, STICKY, REP, DOORI, TORCH, REDBLOCK, SLIME].includes(id)) return 5;
   if(FACE_TILES[id]) return 1;
@@ -3316,12 +3439,13 @@ function setSlot(el, id, n, sel){
 }
 function renderGrid(){
   grid.innerHTML = '';
-  const ids = invTab === 'creative' ? ITEM_IDS.filter(id => catSel === 0 || catOf(id) === catSel) : (creative ? ITEM_IDS : ITEM_IDS.filter(id => inv[id] > 0));
+  const ids = invTab === 'creative' ? ITEM_IDS.filter(id => catSel === 0 || catOf(id) === catSel) : (creative ? ITEM_IDS : (() => { const hs = []; for(const h of hot) if(h && inv[h] > 0 && !hs.includes(h)) hs.push(h); return hs.concat(ITEM_IDS.filter(id => inv[id] > 0 && !hs.includes(id))); })());
   const total = Math.max(27, Math.ceil(ids.length/9)*9);
   for(let i=0; i<total; i++){
     const el = mkSlot(), id = ids[i];
     if(id){
       setSlot(el, id, invTab === 'creative' ? 0 : inv[id], id === cursor);
+      if(invTab !== 'creative' && hot.includes(id)) el.style.boxShadow = 'inset 0 0 0 3px #4ad04a';
       el.addEventListener('click', () => {
         if(isArmor(id) && invTab !== 'craft'){ equipArmor(id); cursor = 0; afterInv(); return; }
         cursor = cursor === id ? 0 : id;
@@ -3354,7 +3478,7 @@ function applyTab(){
   if(armRow.style.display === '') armRow.style.display = 'grid';
   document.getElementById('hotRow').style.display = document.getElementById('hotLbl').style.display = (t === 'craft' && !f) ? 'none' : '';
   invTitle.textContent = f ? 'Furnace (bhatti)' : t === 'creative' ? 'Creative Inventory' : t === 'craft' ? (uiMode === 'table' ? 'Crafting Table (3x3)' : 'Crafting (2x2)') : 'Inventory';
-  invInfo.textContent = t === 'craft' ? 'Item chuno, phir craft grid ke dabbe par tap karo (ya recipe par tap karo)' : t === 'creative' ? 'Item chuno, phir hotbar ke slot par tap karo' : 'Item chuno, phir hotbar ke slot par tap karo. Armor par tap = pehno';
+  invInfo.textContent = t === 'craft' ? 'Item chuno, phir craft grid ke dabbe par tap karo (ya recipe par tap karo)' : t === 'creative' ? 'Item chuno, phir hotbar ke slot par tap karo' : 'Hare kinare wale item hotbar me hain. Item chuno, phir hotbar slot par tap karo. Armor par tap = pehno';
 }
 function renderTabs(){
   tabsEl.innerHTML = '';
@@ -4095,6 +4219,7 @@ function breakBlock(x,y,z,b){
     }
   }
   if(LEAFY[b] && hot[sel] !== SHEARS && Math.random() > .35) id = 0;
+  if(LEAFY[b] && Math.random() < .06) spawnDrop(NI.apple, x + .5, y + .4, z + .5);
   if(b === LAPISORE) id = 0, dropN(LAPIS, 2, 5, x, y, z); else if(b === REDORE) id = 0, dropN(REDSTONE, 2, 4, x, y, z); else if(b === EMERALDORE) id = 0, dropN(EMERALD, 1, 1, x, y, z);
   if(b === MELON) id = 0, dropN(MELONSLICE, 3, 5, x, y, z);
   if(b === NBK.quartzore){ id = 0; dropN(QUARTZI, 1, 2, x, y, z); addXp(2 + ((Math.random()*3) | 0)); }
@@ -4248,6 +4373,33 @@ Object.assign(HARD, {184:0,185:0,186:0,189:0,190:0,191:1.5,192:1.5,193:1.5,194:1
 for(const b of [163,169,170,171,172,211,212,213,214,215,216,217,218]) BCLASS[b] = 1;
 Object.assign(HARD, {196:0,197:0,198:0,199:0,200:0,201:0,202:0,203:0,204:0,205:0,206:1.5,207:1.5,208:1.5,209:1.5,210:1,211:1.2,212:1.2,213:1.2,214:1.2,215:1.2,216:1.2,217:1.2,218:1.2});
 SMELT[NETHERRACK] = NETHBRICK;
+{
+  DROPS.hen.push([NI.egg, 0, 1], [NI.feather, 0, 2]); DROPS.spider.push([NI.string, 0, 2]); DROPS.skeleton.push([NI.inug, 0, 2]);
+  FOOD[NI.apple] = 2; FOOD[NI.gapple] = 8; FOOD[NI.cookie] = 1; FOOD[NI.pie] = 4;
+  BLT[NBK.sealantern] = 15;
+  const WCK = Object.keys(NBK).filter(q => q.indexOf('wool_') === 0).map(q => q.slice(5));
+  shaped(NI.paper, 3, ['SSS'], {S:SUGARCANE});
+  shaped(NI.book, 1, ['P','P','P'], {P:NI.paper});
+  shaped(NI.gapple, 1, ['GGG','GAG','GGG'], {G:GOLDINGOT, A:NI.apple});
+  shaped(NI.pie, 1, ['SPS'], {S:NI.sugar, P:PUMPKIN});
+  shaped(NI.cookie, 8, ['WSW'], {W:WHEAT, S:NI.sugar});
+  shaped(NI.brickI, 4, ['C','C'], {C:NI.clayball});
+  shaped(NBK.mudbricks, 4, ['MM','MM'], {M:NBK.packedmud});
+  shaped(NBK.packedmud, 1, ['MW'], {M:NBK.mud, W:WHEAT});
+  shaped(NBK.prismarine, 1, ['SS','SS'], {S:NI.clayball});
+  shaped(NBK.sealantern, 1, ['PPP','PCP','PPP'], {P:NBK.prismarine, C:GLASS});
+  shaped(NBK.copperblk, 1, ['CCC','CCC','CCC'], {C:COPPERINGOT});
+  shaped(NBK.boneblk, 1, ['BBB','BBB','BBB'], {B:BONE});
+  shaped(NI.lantern, 1, ['NNN','NTN','NNN'], {N:NI.inug, T:TORCH});
+  shaped(NI.inug, 9, ['I'], {I:IRONINGOT}); shaped(IRONINGOT, 1, ['NNN','NNN','NNN'], {N:NI.inug});
+  shaped(NI.gnug, 9, ['I'], {I:GOLDINGOT}); shaped(GOLDINGOT, 1, ['NNN','NNN','NNN'], {N:NI.gnug});
+  shaped(NI.spyglass, 1, ['C','I','I'], {C:COPPERINGOT, I:IRONINGOT});
+  shaped(NI.trident, 1, ['DDD','DSD',' S '], {D:DIAMOND, S:STICK});
+  RECIPES.push({out:NI.string, n:2, need:{[WOOL]:1}}, {out:NI.sugar, n:2, need:{[WHEAT]:1}}, {out:NI.clayball, n:4, need:{[NBK.clay]:1}});
+  RECIPES.push({out:NBK.mud, n:1, need:{[DIRT]:1, [NI.clayball]:1}});
+  WCK.forEach(k => { RECIPES.push({out:NBK['conc_' + k], n:2, need:{[SAND]:1, [GRAVEL]:1, [NBK['wool_' + k]]:1}}); });
+  RECIPES.push({out:NBK.copperexp, n:1, need:{[NBK.copperblk]:1, [SAND]:1}}, {out:NBK.copperwea, n:1, need:{[NBK.copperexp]:1, [SAND]:1}}, {out:NBK.copperoxi, n:1, need:{[NBK.copperwea]:1, [SAND]:1}});
+}
 for(const [id, h2, c2] of NEWH){ HARD[id] = h2; if(c2 !== undefined) BCLASS[id] = c2; }
 SMELT[NBK.ancient] = SCRAP; SMELT[STONE] = NBK.smooth; SMELT[STONEBRICK] = NBK.crackedsb; SMELT[SANDSTONE] = NBK.smoothss; SMELT[NBK.clay] = NBK.terracotta;
 const NEEDT = {10:2, 16:2, 24:3, 25:3, 80:4, 132:2, 133:3, 134:3, 135:2}; NEEDT[NBK.ancient] = 4; NEEDT[NBK.cryobs] = 4;
@@ -5412,7 +5564,7 @@ function loop(now){
   if(moving && onGround) bobT += dt * 9 * sp/4.5;
   const bob = ((cfg.bob && moving && onGround) ? Math.sin(bobT) * .035 : 0) + (inWater ? Math.sin(time*2.2) * .025 : 0);
   fovT += (((sprint && moving && cfg.sprintFov !== false) ? 1 : 0) - fovT)*Math.min(1, dt*8);
-  { const wf = cfg.fov*(1 + .1*fovT); if(Math.abs(camera.fov - wf) > .05){ camera.fov = wf; camera.updateProjectionMatrix(); } }
+  { const wf = cfg.fov*(1 + .1*fovT)*(hot[sel] === NI.spyglass ? .3 : 1); if(Math.abs(camera.fov - wf) > .05){ camera.fov = wf; camera.updateProjectionMatrix(); } }
   camera.position.set(pos.x, pos.y + 1.6 + bob, pos.z);
   camera.rotation.y = yaw; camera.rotation.x = pitch;
   shakeT = Math.max(0, shakeT - dt);
@@ -5499,7 +5651,7 @@ let worldCfg = null, settingsBack = 'menu', newMode = 'survival', newPeace = fal
 const WIDX = 'pycraft_worlds', wKey = id => 'pycraft_w_' + id;
 function readIdx(){ try{ const a = JSON.parse(localStorage.getItem(WIDX) || '[]'); return Array.isArray(a) ? a : []; }catch(e){ return []; } }
 function writeIdx(a){ try{ localStorage.setItem(WIDX, JSON.stringify(a)); }catch(e){} }
-function touchIdx(c){ const a = readIdx(); let e = a.find(x => x.id === c.id); if(!e){ e = {id:c.id}; a.push(e); } e.name = c.name; e.seed = c.seed; e.mode = c.mode; e.diff = c.diff; e.last = Date.now(); writeIdx(a); }
+function touchIdx(c){ const a = readIdx(); let e = a.find(x => x.id === c.id); if(!e){ e = {id:c.id}; a.push(e); } e.pos = [Math.round((pos.x + OX)*10)/10, Math.round(pos.y*10)/10, Math.round((pos.z + OZ)*10)/10]; e.name = c.name; e.seed = c.seed; e.mode = c.mode; e.diff = c.diff; e.last = Date.now(); writeIdx(a); }
 function delWorld(id){ try{ localStorage.removeItem(wKey(id)); }catch(e){} writeIdx(readIdx().filter(x => x.id !== id)); }
 (function migrateOld(){
   try{
@@ -5642,16 +5794,17 @@ function startWorld(wc, save){
   showScr('loading'); $('loadTip').textContent = TIPS[(Math.random()*TIPS.length) | 0];
   const setProg = f => { $('progI').style.width = Math.round(f*100) + '%'; $('loadTxt').textContent = 'Duniya ban rahi hai... ' + Math.round(f*100) + '%'; };
   setProg(0);
-  const sp = save ? [save.px, save.pz] : findWorldSpawn(), c0 = NC >> 1;
+  const sp = save ? [save.px, save.pz] : wc.lastPos ? [wc.lastPos[0], wc.lastPos[2]] : findWorldSpawn(), c0 = NC >> 1;
   if(!wc.home) wc.home = save && save.home ? save.home : (save ? [Math.floor(save.px), Math.floor(save.pz)] : sp);
   renderArmor(); renderXp();
   OX = Math.floor(sp[0] / CS)*CS - c0*CS; OZ = Math.floor(sp[1] / CS)*CS - c0*CS;
-  pos.x = sp[0] - OX + (save ? 0 : .5); pos.z = sp[1] - OZ + (save ? 0 : .5); pos.y = save ? save.py : SEA + 30;
+  pos.x = sp[0] - OX + (save || wc.lastPos ? 0 : .5); pos.z = sp[1] - OZ + (save || wc.lastPos ? 0 : .5); pos.y = save ? save.py : wc.lastPos ? wc.lastPos[1] : SEA + 30; const keepPos = !!(save || wc.lastPos);
   const jobs = [];
   for(let dz=-2; dz<=2; dz++) for(let dx=-2; dx<=2; dx++) jobs.push([c0 + dx, c0 + dz]);
   let ji = 0, dirty0 = 1;
   const finish = () => {
-    if(!save || hits(pos.x, pos.y, pos.z)) findSpawn();
+    if(!keepPos) findSpawn();
+    else { let t = 0; while(hits(pos.x, pos.y, pos.z) && t < 40){ pos.y += 1; t++; } if(t >= 40) findSpawn(); }
     ready = true; paused = false; hideScr(); updateBar(); updateHud(); applyCfg(); renderArmor();
     last = performance.now();
     if(dim === 2) spawnEndBoss();
@@ -5689,7 +5842,7 @@ function playWorld(id){
   let sv = null;
   try{ const raw = localStorage.getItem(wKey(id)); if(raw) sv = JSON.parse(raw); }catch(err){ flash('Save kharab hai'); return; }
   if(sv){ sv.cfg = Object.assign({}, sv.cfg, {id, name:e.name}); startWorld(sv.cfg, sv); }
-  else startWorld({id, name:e.name, seed:e.seed || String((Math.random()*1e9) | 0), mode:e.mode || 'survival', diff:e.diff === undefined ? 2 : e.diff, peaceful:e.diff === 0}, null);
+  else startWorld({id, name:e.name, seed:e.seed || String((Math.random()*1e9) | 0), mode:e.mode || 'survival', diff:e.diff === undefined ? 2 : e.diff, peaceful:e.diff === 0, lastPos:e.pos}, null);
 }
 function buildWorlds(){
   const box = $('wList'); box.innerHTML = '';
