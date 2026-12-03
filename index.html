@@ -5652,7 +5652,7 @@ const WIDX = 'pycraft_worlds', wKey = id => 'pycraft_w_' + id;
 function readIdx(){ try{ const a = JSON.parse(localStorage.getItem(WIDX) || '[]'); return Array.isArray(a) ? a : []; }catch(e){ return []; } }
 function writeIdx(a){ try{ localStorage.setItem(WIDX, JSON.stringify(a)); }catch(e){} }
 function touchIdx(c){ const a = readIdx(); let e = a.find(x => x.id === c.id); if(!e){ e = {id:c.id}; a.push(e); } e.pos = [Math.round((pos.x + OX)*10)/10, Math.round(pos.y*10)/10, Math.round((pos.z + OZ)*10)/10]; e.name = c.name; e.seed = c.seed; e.mode = c.mode; e.diff = c.diff; e.last = Date.now(); writeIdx(a); }
-function delWorld(id){ try{ localStorage.removeItem(wKey(id)); }catch(e){} writeIdx(readIdx().filter(x => x.id !== id)); }
+function delWorld(id){ try{ localStorage.removeItem(wKey(id)); localStorage.removeItem('pycraft_pos_' + id); }catch(e){} writeIdx(readIdx().filter(x => x.id !== id)); }
 (function migrateOld(){
   try{
     const old = localStorage.getItem('pycraft_save2');
@@ -5755,13 +5755,20 @@ function buildSettings(){
 }
 function openSettings(back){ settingsBack = back; buildSettings(); showScr('settings'); }
 // ---- save / load ----
+const posKey = id => 'pycraft_pos_' + id;
+function savePos(){
+  if(!ready || !worldCfg || !worldCfg.id || !isFinite(pos.x + pos.y + pos.z)) return;
+  try{ localStorage.setItem(posKey(worldCfg.id), JSON.stringify({p:[pos.x + OX, pos.y, pos.z + OZ], dim, yaw, pitch, t:Date.now()})); }catch(e){}
+}
 function saveGame(){
   if(!ready || !worldCfg) return;
+  if(!worldCfg.id) worldCfg.id = 'w' + Date.now().toString(36);
+  savePos();
   try{
     const pack = (mp) => { const out = []; mp.forEach((m, ck) => { const p = ck.split(','), cx = +p[0], cz = +p[1]; m.forEach((id, cell) => { out.push((cx << 4) + (cell & 15), cell >> 8, (cz << 4) + ((cell >> 4) & 15), id); }); }); return out; };
     const ed = pack(editsAll[0]), ed1 = pack(editsAll[1]), ed2 = pack(editsAll[2]);
     const fu = []; furnaces.forEach((f, k) => fu.push([k, f])); const ch = []; chests.forEach((c, k) => ch.push([k, c]));
-    localStorage.setItem(wKey(worldCfg.id || (worldCfg.id = 'w' + Date.now().toString(36))), JSON.stringify({v:1, cfg:worldCfg, px:pos.x + OX, py:pos.y, pz:pos.z + OZ, yaw, pitch, health, food, tod, time, inv, hot, sel, ed, ed1, ed2, fu, ch, wearT, dim, ench, armor, dragonDead, xpLv, xpPts, rsd:Array.from(repD)})); touchIdx(worldCfg);
+    localStorage.setItem(wKey(worldCfg.id || (worldCfg.id = 'w' + Date.now().toString(36))), JSON.stringify({v:1, t:Date.now(), cfg:worldCfg, px:pos.x + OX, py:pos.y, pz:pos.z + OZ, yaw, pitch, health, food, tod, time, inv, hot, sel, ed, ed1, ed2, fu, ch, wearT, dim, ench, armor, dragonDead, xpLv, xpPts, rsd:Array.from(repD)})); touchIdx(worldCfg);
   }catch(e){ flash('Save nahi ho paya'); }
 }
 // ---- world start ----
@@ -5808,7 +5815,7 @@ function startWorld(wc, save){
     ready = true; paused = false; hideScr(); updateBar(); updateHud(); applyCfg(); renderArmor();
     last = performance.now();
     if(dim === 2) spawnEndBoss();
-    flash(creative ? 'Creative mode: Udo button se ud sakte ho' : hardcore ? 'HARDCORE: ek hi jaan!' : 'Survival: khali haath se shuru. Ped todo!');
+    if(keepPos) flash('Wapas wahi jagah: X ' + Math.floor(pos.x + OX) + '  Z ' + Math.floor(pos.z + OZ)); else flash(creative ? 'Creative mode: Udo button se ud sakte ho' : hardcore ? 'HARDCORE: ek hi jaan!' : 'Survival: khali haath se shuru. Ped todo!');
     requestAnimationFrame(loop);
   };
   const stepMesh = () => {
@@ -5841,8 +5848,13 @@ function playWorld(id){
   const e = readIdx().find(x => x.id === id); if(!e) return;
   let sv = null;
   try{ const raw = localStorage.getItem(wKey(id)); if(raw) sv = JSON.parse(raw); }catch(err){ flash('Save kharab hai'); return; }
+  let pr = null;
+  try{ const rw = localStorage.getItem(posKey(id)); if(rw) pr = JSON.parse(rw); }catch(err){}
+  if(sv && pr && pr.p && pr.t > (sv.t || 0) && (pr.dim || 0) === (sv.dim || 0) && isFinite(pr.p[0] + pr.p[1] + pr.p[2])){ sv.px = pr.p[0]; sv.py = pr.p[1]; sv.pz = pr.p[2]; if(pr.yaw !== undefined){ sv.yaw = pr.yaw; sv.pitch = pr.pitch; } }
+  if(sv && !isFinite(sv.px + sv.py + sv.pz) && pr && pr.p){ sv.px = pr.p[0]; sv.py = pr.p[1]; sv.pz = pr.p[2]; }
+  if(!sv && pr && pr.p && !e.pos) e.pos = pr.p;
   if(sv){ sv.cfg = Object.assign({}, sv.cfg, {id, name:e.name}); startWorld(sv.cfg, sv); }
-  else startWorld({id, name:e.name, seed:e.seed || String((Math.random()*1e9) | 0), mode:e.mode || 'survival', diff:e.diff === undefined ? 2 : e.diff, peaceful:e.diff === 0, lastPos:e.pos}, null);
+  else startWorld({id, name:e.name, seed:e.seed || String((Math.random()*1e9) | 0), mode:e.mode || 'survival', diff:e.diff === undefined ? 2 : e.diff, peaceful:e.diff === 0, lastPos:(pr && pr.p) || e.pos}, null);
 }
 function buildWorlds(){
   const box = $('wList'); box.innerHTML = '';
@@ -5908,6 +5920,7 @@ const downEnd = e => { e.preventDefault(); downHeld = false; };
 $('downBtn').addEventListener('touchend', downEnd, {passive:false});
 $('downBtn').addEventListener('touchcancel', downEnd, {passive:false});
 if(typeof setInterval === 'function') setInterval(() => { if(ready && !paused && cfg.autosave) saveGame(); }, 30000);
+if(typeof setInterval === 'function') setInterval(() => { if(ready && !paused) savePos(); }, 3000);
 document.addEventListener('visibilitychange', () => { if(document.hidden) saveGame(); });
 window.addEventListener('pagehide', saveGame);
 msgEl.style.display = 'none';
