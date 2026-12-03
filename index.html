@@ -339,6 +339,18 @@ function tileFill(t, fn){
     else { g.fillStyle = 'rgb(' + (c[0]|0) + ',' + (c[1]|0) + ',' + (c[2]|0) + ')'; g.fillRect(ox+x, oy+y, 1, 1); }
   }
 }
+const LVG = []; { let sd = 7; const r = () => { sd = (sd*16807) % 2147483647; return sd/2147483647; }; for(let i=0; i<2; i++){ const n = i ? 8 : 4, a = []; for(let k=0; k<n*n; k++) a.push(r()); LVG.push(a); } }
+function lvN(oct, fx, fy){ const n = oct ? 8 : 4, a = LVG[oct], x0 = Math.floor(fx), y0 = Math.floor(fy), tx = fx - x0, ty = fy - y0, sx = tx*tx*(3-2*tx), sy = ty*ty*(3-2*ty), M = v => ((v % n) + n) % n, G = (i,j) => a[M(j)*n + M(i)]; return (G(x0,y0)*(1-sx) + G(x0+1,y0)*sx)*(1-sy) + (G(x0,y0+1)*(1-sx) + G(x0+1,y0+1)*sx)*sy; }
+function lavaTile(ph){
+  tileFill(79, (x,y) => {
+    const v = lvN(0, x/4, (y + ph)/4)*.62 + lvN(1, x/2, (y + ph*1.5)/2)*.38;
+    if(v < .34) return [150 + v*60, 24, 0];
+    if(v < .52) return [214, 62 + (v-.34)*120, 4];
+    if(v < .68) return [248, 124 + (v-.52)*160, 14];
+    return [255, 206 + (v-.68)*120, 70 + (v-.68)*200];
+  });
+}
+lavaTile(0);
 const dirtPx = () => { const v = nz(30), p = rnd() < .06 ? -28 : 0; return [134+v+p, 96+v*.8+p, 67+v*.6+p]; };
 const stonePx = (x,y) => { const v = nz(26), b = ((x*7 + y*13) % 11 === 0) ? -26 : 0; return [125+v+b, 125+v+b, 125+v+b]; };
 const grassTop = [], snowTop = [];
@@ -1020,7 +1032,7 @@ function buildChunk(cx, cz){
       if(LOP[W[q-1]] === 15 && LOP[W[q+1]] === 15 && LOP[W[q-Wd]] === 15 && LOP[W[q+Wd]] === 15 && LOP[W[q-WD]] === 15 && LOP[W[q+WD]] === 15) continue;
     }
     const col2 = x + z*Wd, isW = b === WATER, tiles = FACE_TILES[b];
-    const wLvl = isW ? WL[col2 + y*WD] : 0, wTop = isW && getB(x,y+1,z) !== WATER;
+    const wLvl = isW ? WL[col2 + y*WD] : 0, wTop = isW && getB(x,y+1,z) !== WATER, isL = b === LAVA, lTop = isL && getB(x,y+1,z) !== LAVA;
     for(let fi=0; fi<6; fi++){
       const f = FACES[fi];
       const nx = x+f.n[0], ny = y+f.n[1], nz = z+f.n[2];
@@ -1032,6 +1044,9 @@ function buildChunk(cx, cz){
       else vis = TRANSP[nb] === 1;
       if(isW && nb === WATER && f.n[1] === 0 && wTop){
         if(getB(nx, y+1, nz) !== WATER && waterH(nx, y, nz) < waterH(x, y, z)) vis = true;
+      }
+      if(isL && nb === LAVA && f.n[1] === 0 && lTop){
+        if(getB(nx, y+1, nz) !== LAVA && lavaH(nx, y, nz) < lavaH(x, y, z)) vis = true;
       }
       if(!vis) continue;
       const buf = isW ? Wt : O;
@@ -1055,6 +1070,7 @@ function buildChunk(cx, cz){
         const vp = f.v[vi];
         let vy = vp[1];
         if(isW && vy === 1 && wTop) vy = waterCorner(x + vp[0], z + vp[2], y);
+        else if(isL && vy === 1 && lTop) vy = lavaCorner(x + vp[0], z + vp[2], y);
         buf.p.push(x+vp[0], y+vy, z+vp[2]);
         buf.u.push((vi === 0 || vi === 3) ? u0 : u1, vi < 2 ? vb : vt);
         let a = 3, lt, bkv = 0;
@@ -1118,6 +1134,21 @@ function waterCorner(vx, vz, y){
     } else if(b === AIR) wsum += 1;
   }
   return wsum ? sum / wsum : .889;
+}
+function lavaH(x,y,z){ const L = WL[x + z*Wd + y*WD]; return (L === 0 || L === 8) ? .88 : (L === 3 ? .66 : L === 2 ? .46 : .26); }
+function lavaCorner(vx, vz, y){
+  let sum = 0, wsum = 0;
+  for(let k=0; k<4; k++){
+    const x = vx - (k & 1), z = vz - (k >> 1);
+    if(x < 0 || z < 0 || x >= Wd || z >= Dd) continue;
+    const b = W[x + z*Wd + y*WD];
+    if(b === LAVA){
+      if(getB(x, y+1, z) === LAVA) return 1;
+      const h = lavaH(x,y,z), w = h >= .8 ? 10 : 1;
+      sum += h*w; wsum += w;
+    } else if(b === AIR) wsum += 1;
+  }
+  return wsum ? sum / wsum : .88;
 }
 const dirtyChunks = new Set();
 const wq = new Set();
@@ -3312,13 +3343,17 @@ const CMPI = nid++; NAMES[CMPI] = 'Comparator'; ITEMTILE[CMPI] = NT.cmpI; ITEM_I
 for(let k=0; k<8; k++){ const id = COMP0 + k; NAMES[id] = 'Comparator'; PLANT[id] = 1; SOLID[id] = 0; LOP[id] = 0; TRANSP[id] = 1; PART[id] = 6; FACE_TILES[id] = [NT.cmpTop, NT.repSide, NT.repSide]; BLOCK_COLOR[id] = 0x808084; NEWH.push([id, 0, 0]); }
 for(const id of [LEVER, LEVERON]){ PART[id] = 9; SOLID[id] = 0; TRANSP[id] = 1; LOP[id] = 0; }
 ITEMTILE[LEVER] = NT.levI; ITEMTILE[PISTON] = NT.pstI; ITEMTILE[TORCH] = NT.torchI; ITEMTILE[RTON] = NT.rtorchI;
+// ---- v28: sab materials ke Hoe ----
+const HOES = new Set(); HOES.add(HOE);
+const HOEMATS = [['Stone', () => COBBLE], ['Iron', () => IRONINGOT], ['Gold', () => GOLDINGOT], ['Diamond', () => DIAMOND], ['Copper', () => COPPERINGOT]];
+const HOELIST = HOEMATS.map(m => { const id = nid++; NAMES[id] = m[0] + ' Hoe'; ITEMTILE[id] = tnext++; ITEM_IDS.push(id); HOES.add(id); return [id, m[1]]; });
 // ---- v26: tools/items ke naye pixel-art icons ----
 {
   const cl = v => Math.max(0, Math.min(255, v));
   const hs = (x,y,k) => (((Math.imul(x+1,73856093) ^ Math.imul(y+1,19349663) ^ Math.imul(k+1,83492791)) >>> 0) % 1000) / 1000;
-  const SH = {"pick": "....................................oooooooo......oo33333333oo...o332211112233o.o32211oooo31223oo321oo..o.oo321o321o...ozo..o323311o..ozo...o311ooo..ozo.....ooo....ozo............ozo............ozo............ozo............ozo..............o..............", "axe": ".........ooo............o333o..........o32223o.........o322223o.........o32221o.........o3221o..........oz31o..........ozooo..........ozo............ozo............ozo............ozo............ozo............ozo............ozo..............o..............", "shovel": "..........o33o...........o3223o.........o322223o........o322221o.........o3221o..........oz31o..........ozooo..........ozo............ozo............ozo............ozo............ozo............ozo............ozo............ozo..............o..............", "sword": ".............oo.............o13o...........o13o...........o13o...........o13o......o....o13o......ogo..o13o.......oggoo13o.........ogg13o...........o13o............ozggo..........ozooggo........ozo..ogo.......ozo....o.......ozo..............o..............", "hoe": "......................ooooooo........o3333333o.......o321111o........o31oooo.........o3o.o............o.ozo............ozo............ozo............ozo............ozo............ozo............ozo............ozo............ozo..............o.............."};
+  const SH = {"pick": ".....................oooooo........oo333322oo.....o3322222211o...o32oo.....o21o..o3o......yx.o1o.oo......yx...oo........yx.............yx.............yx.............yx.............yx.............yx.............yx.............xx..............x..............", "axe": "......oo.............o33ooo.........o333322oo.......o33322221o......o3322222o........o32221o..........o221o............ooo.............yx.............yx.............yx.............yx.............yx.............yx.............yx.............xx..............", "shovel": ".........oooo...........o3332o.........o33322o.........o33221o.........o32211o..........o2211o...........o11o...........yxoo...........yx.............yx.............yx.............yx.............yx.............yx.............yx.............xx..............", "hoe": ".....................................oooooo.........o333322oo.......o32oo221o.......o21o.ooo........ooo..yx.............yx.............yx.............yx.............yx.............yx.............yx.............yx.............xx..............x..............", "sword": "..............oo.............o32............o32o...........o32o...........o32o...........o32o...........o32o.......oo..o32o.......o1ooo32o........oo1o32o..........oo12o............yo1oo..........yxoo1o.........yx..oo.........xx..............x.............."};
   const PAL = {Wood:[[52,34,14],[120,84,44],[158,112,60],[190,148,86]], Stone:[[40,40,44],[104,104,108],[134,134,138],[176,176,180]], Iron:[[50,50,56],[150,150,158],[208,208,216],[244,244,250]], Gold:[[120,80,6],[214,160,30],[250,214,60],[255,246,160]], Diamond:[[14,90,100],[34,170,180],[92,226,210],[200,252,246]], Copper:[[96,44,30],[170,92,64],[208,120,84],[242,176,136]], Netherite:[[20,16,24],[56,50,60],[80,72,88],[120,110,128]]};
-  const HND = [[40,26,10],[96,64,30],[130,92,48],[168,124,70]];
+  const HND = [[30,20,8],[72,48,22],[98,68,34],[128,92,48]];
   const KMAP = {Pickaxe:'pick', Axe:'axe', Shovel:'shovel', Sword:'sword', Hoe:'hoe'};
   for(const id of ITEM_IDS.slice()){
     const m = /^(Wood|Wooden|Stone|Iron|Diamond|Gold|Copper|Netherite) (Pickaxe|Axe|Shovel|Sword|Hoe)/.exec(NAMES[id] || '');
@@ -3411,7 +3446,7 @@ function syncHot(){
 
 let durOK = false;
 const DURMAX = [59, 131, 250, 1561];
-function durOf(id){ if(TXI[id]) return TXI[id].dur; if(id === SHEARS) return 238; if(id === BOW) return 385; return (id >= 44 && id <= 59) ? DURMAX[(id - 44) & 3] : (id === HOE || id === FISHROD) ? 59 : 0; }
+function durOf(id){ if(TXI[id]) return TXI[id].dur; if(id === SHEARS) return 238; if(id === BOW) return 385; return (id >= 44 && id <= 59) ? DURMAX[(id - 44) & 3] : (id === HOE || id === FISHROD) ? 59 : HOES.has(id) ? 130 : 0; }
 function decorSlot(el, id){
   let bar = el.querySelector('.dur');
   if(!bar){ bar = document.createElement('i'); bar.className = 'dur'; bar.appendChild(document.createElement('u')); el.appendChild(bar); }
@@ -3473,7 +3508,7 @@ let invTab = 'inv', catSel = 0;
 const CATS = ['Sab', 'Blocks', 'Tools', 'Armor', 'Khana', 'Redstone', 'Items'];
 const catOf = id => {
   if(isArmor(id)) return 3;
-  if((id >= 44 && id <= 60) || id === NI.spyglass || id === NI.trident || id === NI.lantern || TXI[id] || id === SHEARS || id === BOW || id === ARROW || id === FISHROD || id === FLINTSTEEL || id === BUCKET || id === WBUCKET || id === LAVABUCKET || id === COMPASS || id === CLOCK || id === BOAT) return 2;
+  if((id >= 44 && id <= 60) || id === NI.spyglass || id === NI.trident || id === NI.lantern || TXI[id] || HOES.has(id) || id === SHEARS || id === BOW || id === ARROW || id === FISHROD || id === FLINTSTEEL || id === BUCKET || id === WBUCKET || id === LAVABUCKET || id === COMPASS || id === CLOCK || id === BOAT) return 2;
   if(FOOD[id] !== undefined || (id >= P_HEAL && id <= P_FIRE)) return 4;
   if([REDSTONE, LEVER, LAMP, PISTON, STICKY, REP, CMPI, DOORI, TORCH, REDBLOCK, SLIME].includes(id)) return 5;
   if(FACE_TILES[id]) return 1;
@@ -3527,6 +3562,7 @@ function shaped(out, n, pat, key){ SH.push({out, n, pat, key, h:pat.length, w:pa
     shaped(44 + 12 + m, 1, ['M','M','S'], k);
   }
   shaped(HOE, 1, ['PP','.S','.S'], {P:PLANKS, S:STICK});
+  for(const h of HOELIST) shaped(h[0], 1, ['MM','.S','.S'], {M:h[1](), S:STICK});
   shaped(BREAD, 1, ['WWW'], {W:WHEAT});
   shaped(BUCKET, 1, ['I.I','.I.'], {I:IRONINGOT});
   shaped(IRONBLK, 1, ['II','II'], {I:IRONINGOT});
@@ -4093,7 +4129,7 @@ let anvilEl = null;
 function closeAnvil(){ if(anvilEl){ anvilEl.remove(); anvilEl = null; } }
 function openAnvil(){
   closeAnvil(); closeChest(); closeTrade(); closeEnch();
-  const id = hot[sel], isT = id >= 44 && id <= 60 || id === FISHROD || !!TXI[id] || id === SHEARS || id === BOW;
+  const id = hot[sel], isT = id >= 44 && id <= 60 || id === FISHROD || !!TXI[id] || HOES.has(id) || id === SHEARS || id === BOW;
   anvilEl = document.createElement('div');
   anvilEl.style.cssText = 'position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:60;background:#c6c6c6;color:#404040;border:4px solid #000;box-shadow:inset 3px 3px #fff,inset -3px -3px #555;padding:10px;font:13px "Courier New",monospace;width:min(86vw,300px);box-sizing:border-box';
   const head = document.createElement('div'); head.style.cssText = 'display:flex;justify-content:space-between;align-items:center;margin-bottom:8px';
@@ -4946,7 +4982,7 @@ function action(){
     else if(h.b !== UNGEN) flash('Todne ke liye dabake rakho');
   } else {
     if(cb === HIDE || cb === STICK || cb === WHEAT || (cb >= 44 && cb <= 59)) return;
-    if(cb === HOE){
+    if(HOES.has(cb)){
       const up = getB(h.x, h.y+1, h.z);
       if((h.b === GRASS || h.b === DIRT) && (up === AIR || PLANT[up])){
         if(up !== AIR) setBlock(h.x, h.y+1, h.z, AIR);
@@ -5091,7 +5127,7 @@ function refreshHeld(){
   geo.setIndex(buf.i);
   handMesh = new THREE.Mesh(geo, handMat);
   handMesh.renderOrder = 50; handMesh.frustumCulled = false;
-  const bx0 = cube ? .44 : .4, by0 = cube ? -.4 : -.34, bz0 = -.78, s = cube ? .3 : .52;
+  const bx0 = cube ? .44 : .36, by0 = cube ? -.4 : -.27, bz0 = -.78, s = cube ? .3 : .34;
   handMesh.scale.set(s, s, s);
   handMesh.userData = {bx:bx0, by:by0, bz:bz0, rx:cube ? .25 : .15, ry:cube ? -.6 : -.75, rz:cube ? 0 : -.12};
   handMesh.rotation.set(handMesh.userData.rx, handMesh.userData.ry, handMesh.userData.rz);
@@ -5296,7 +5332,7 @@ function arriveAt(d, how){
     buildPortalAt(x, Math.max(y + 1, SEA + 1), z);
   }
 }
-let lavaAcc = 0, travelling = false, portalT = 0, portalCool = 0, lavaT = 0;
+let lavaFrame = -1, lavaAcc = 0, travelling = false, portalT = 0, portalCool = 0, lavaT = 0;
 function switchDim(d, X, Z, how){
   if(travelling) return;
   travelling = true; saveGame();
@@ -5802,6 +5838,7 @@ function loop(now){
   tickRod(dt); lavaAcc += dt; if(lavaAcc >= .9){ lavaAcc = 0; tickLava(); }
   streamUpdate();
   wtex.offset.y = 1 - ((((time*8) | 0) % WF) + 1)/WF;
+  { const lf = Math.floor(time*3) % 48; if(lf !== lavaFrame){ lavaFrame = lf; lavaTile(lf/3); tex.needsUpdate = true; } }
   respT += dt;
   if(respT > 2){ respT = 0; if(wildN() < 14) for(let k=0; k<8 && !trySpawnNear(18, 50); k++); }
 
