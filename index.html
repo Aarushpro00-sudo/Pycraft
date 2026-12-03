@@ -1192,7 +1192,7 @@ function tickWater(){
 }
 
 // ================= Terrain generator (biome + gufa + ore) =================
-const SEED = (Math.random() * 1e9) | 0;
+let SEED = 123456789;   // setSeed() isi ko world-seed se set karta hai (pehle har baar random tha: isi se world badal jata tha)
 const lerp = (a,b,t) => a + (b-a)*t;
 function hash(x,z){
   let h = (Math.imul(x, 374761393) + Math.imul(z, 668265263) + SEED) | 0;
@@ -5666,6 +5666,7 @@ function delWorld(id){ try{ localStorage.removeItem(wKey(id)); localStorage.remo
 function setSeed(s){
   let h = 2166136261;
   for(const ch of String(s)) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0;
+  SEED = (Math.imul(h, 2654435761) ^ 0x5bd1e995) | 0; if(typeof villageCache !== 'undefined'){ villageCache.clear(); structCache.clear(); }
   SEEDN = h; SX = ((h % 9973) - 4986)*131; SZ = (((h >>> 13) % 9973) - 4986)*127;
 }
 function setFlying(v){
