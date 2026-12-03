@@ -10,7 +10,6 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-
 <style>
   html,body{margin:0;height:100%;overflow:hidden;background:#87ceeb;touch-action:none;
     -webkit-user-select:none;user-select:none;font-family:sans-serif}
@@ -850,6 +849,51 @@ tileFill(37, (x,y) => {
   mkT('i_spyglass', (x,y) => { const d = (x + y) - 15; if(Math.abs(d) <= 1 && x > 2 && x < 13){ if(x > 9) return [cl(200+nz(8)), cl(150+nz(8)), cl(60+nz(8))]; if(x < 5) return [150,100,50]; return [cl(190+nz(8)), cl(120+nz(8)), cl(50+nz(8))]; } return null; });
   mkT('i_lantern', (x,y) => { if(x >= 4 && x <= 11 && y >= 4 && y <= 12){ const e = (x === 4 || x === 11 || y === 4 || y === 12); return e ? [60,60,66] : [cl(255), cl(220+nz(10)), cl(110+nz(10))]; } if(x >= 6 && x <= 9 && y === 3) return [60,60,66]; return null; });
   mkT('i_trident', (x,y) => { if(x === 7 || x === 8){ if(y >= 5) return [cl(90+nz(8)), cl(60+nz(8)), cl(34+nz(6))]; } if((x === 4 || x === 11 || x === 7 || x === 8) && y >= 1 && y <= 5) return [cl(60+nz(8)), cl(190+nz(8)), cl(170+nz(8))]; if(y === 5 && x >= 4 && x <= 11) return [cl(60+nz(8)), cl(190+nz(8)), cl(170+nz(8))]; return null; });
+
+  // ---- v26: Minecraft jaise detail wale textures ----
+  const D3 = (v, a) => [cl(v + nz(a || 8)), cl(v + nz(a || 8)), cl(v + 4 + nz(a || 8))];
+  const woodG = (x, y, b) => { const v = nz(8); return (x + ((y/5)|0)) % 3 === 0 ? [cl(b*.72 + v), cl(b*.5 + v), cl(b*.28 + v)] : [cl(b + v), cl(b*.7 + v), cl(b*.4 + v)]; };
+  NT.tstem = tnext++; tileFill(NT.tstem, (x,y) => woodG(x, y, 150));
+  NT.capFlame = tnext++; tileFill(NT.capFlame, (x,y) => { const c = (x > 4 && x < 11 && y > 4 && y < 11); return c ? [255, cl(236 + nz(10)), 120] : [255, cl(150 + nz(30)), 30]; });
+  NT.capOn = tnext++; tileFill(NT.capOn, (x,y) => { const c = (x > 4 && x < 11 && y > 4 && y < 11); return c ? [255, cl(150 + nz(20)), 120] : [cl(230 + nz(14)), cl(30 + nz(10)), 20]; });
+  NT.capOff = tnext++; tileFill(NT.capOff, (x,y) => [cl(100 + nz(10)), cl(30 + nz(6)), cl(26 + nz(6))]);
+  // sprites (inventory/hand): torch, redstone torch, lever, comparator, piston
+  NT.torchI = tnext++; tileFill(NT.torchI, (x,y) => { if(x >= 7 && x <= 8 && y >= 7) return woodG(x, y, 150); if(x >= 6 && x <= 9 && y >= 3 && y <= 6){ const e = (x === 6 || x === 9) && (y === 3 || y === 6); return e ? null : (y <= 4 ? [255, cl(236 + nz(10)), 130] : [255, cl(150 + nz(30)), 30]); } return null; });
+  NT.rtorchI = tnext++; tileFill(NT.rtorchI, (x,y) => { if(x >= 7 && x <= 8 && y >= 7) return woodG(x, y, 150); if(x >= 6 && x <= 9 && y >= 3 && y <= 6){ const e = (x === 6 || x === 9) && (y === 3 || y === 6); return e ? null : (y <= 4 ? [255, cl(130 + nz(20)), 110] : [cl(230 + nz(14)), cl(30 + nz(10)), 20]); } return null; });
+  NT.levI = tnext++; tileFill(NT.levI, (x,y) => {
+    if(y >= 11 && y <= 14 && x >= 3 && x <= 12) return (y === 14 || x === 3 || x === 12) ? [78,78,82] : [cl(128 + nz(10)), cl(128 + nz(10)), cl(132 + nz(10))];
+    const t = 10 - y; if(y <= 10 && y >= 3 && Math.abs(x - (6 + t*.45)) < .9) return y <= 4 ? [cl(190 + nz(10)), cl(150 + nz(10)), cl(90 + nz(8))] : woodG(x, y, 140);
+    return null; });
+  NT.cmpI = tnext++; tileFill(NT.cmpI, (x,y) => {
+    if(y >= 8 && y <= 14 && x >= 1 && x <= 14){ if(y === 14 || x === 1 || x === 14) return [74,74,80]; return [cl(150 + nz(8)), cl(150 + nz(8)), cl(154 + nz(8))]; }
+    if(y >= 4 && y <= 7 && (x === 4 || x === 11 || x === 7 || x === 8)) return (y <= 5) ? [cl(236 + nz(10)), cl(70 + nz(12)), 50] : [cl(150 + nz(8)), cl(100 + nz(8)), cl(60 + nz(8))];
+    return null; });
+  NT.pstI = tnext++; tileFill(NT.pstI, (x,y) => {
+    if(y >= 4 && y <= 13 && x >= 1 && x <= 9){ const e = (y === 4 || y === 13 || x === 1); return e ? [70,70,76] : [cl(130 + nz(10)), cl(130 + nz(10)), cl(136 + nz(10))]; }
+    if(y >= 3 && y <= 14 && x >= 10 && x <= 13){ const e = (y === 3 || y === 14 || x === 13); return e ? [96,70,36] : [cl(190 + nz(8)), cl(146 + nz(8)), cl(84 + nz(8))]; }
+    return null; });
+  // piston ke alag-alag face
+  NT.pstSide = tnext++; tileFill(NT.pstSide, (x,y) => (x < 1 || x > 14 || y < 1 || y > 14) ? [70,70,76] : ((x === 3 || x === 12) && (y === 3 || y === 12)) ? [50,50,56] : [cl(130 + nz(12)), cl(130 + nz(12)), cl(136 + nz(12))]);
+  NT.pstBack = tnext++; tileFill(NT.pstBack, (x,y) => (x < 2 || x > 13 || y < 2 || y > 13) ? [86,86,92] : [cl(112 + nz(10)), cl(112 + nz(10)), cl(118 + nz(10))]);
+  NT.pstFace = tnext++; tileFill(NT.pstFace, (x,y) => { const e = (x < 2 || x > 13 || y < 2 || y > 13); if(e) return [cl(104 + nz(8)), cl(104 + nz(8)), cl(110 + nz(8))]; return [cl(182 + nz(10)), cl(140 + nz(8)), cl(80 + nz(8))]; });
+  NT.pstStick = tnext++; tileFill(NT.pstStick, (x,y) => { const e = (x < 2 || x > 13 || y < 2 || y > 13); if(e) return [cl(104 + nz(8)), cl(104 + nz(8)), cl(110 + nz(8))]; return [cl(120 + nz(12)), cl(200 + nz(12)), cl(90 + nz(10))]; });
+  NT.pstArm = tnext++; tileFill(NT.pstArm, (x,y) => (y < 3 || y > 12) ? [cl(104 + nz(8)), cl(104 + nz(8)), cl(110 + nz(8))] : [cl(186 + nz(8)), cl(142 + nz(8)), cl(82 + nz(8))]);
+  // repeater / comparator ke upar ka hissa
+  NT.repTop = tnext++; tileFill(NT.repTop, (x,y) => {
+    if(x < 1 || x > 14 || y < 1 || y > 14) return [92,92,98];
+    if((x === 7 || x === 8) && y >= 3 && y <= 12) return [cl(150 + nz(12)), 20, 20];
+    if((x >= 6 && x <= 9) && (y === 3 || y === 4 || y === 10 || y === 11) && !(x === 7 || x === 8)) return [58,58,64];
+    if(y >= 6 && y <= 8 && Math.abs(x - 7.5) <= 4 - (y - 6)*1.4) return [220, 70, 56];
+    return [cl(156 + nz(8)), cl(156 + nz(8)), cl(160 + nz(8))]; });
+  NT.cmpTop = tnext++; tileFill(NT.cmpTop, (x,y) => {
+    if(x < 1 || x > 14 || y < 1 || y > 14) return [92,92,98];
+    if(((x >= 3 && x <= 5) || (x >= 10 && x <= 12)) && y >= 9 && y <= 11) return [58,58,64];
+    if(x >= 6 && x <= 9 && y >= 2 && y <= 4) return [58,58,64];
+    if((x === 7 || x === 8) && y >= 5 && y <= 12) return [cl(130 + nz(12)), 20, 20];
+    return [cl(156 + nz(8)), cl(156 + nz(8)), cl(160 + nz(8))]; });
+  NT.repSide = tnext++; tileFill(NT.repSide, (x,y) => (y < 3 ? [cl(100 + nz(8)), cl(100 + nz(8)), cl(106 + nz(8))] : [cl(150 + nz(8)), cl(150 + nz(8)), cl(154 + nz(8))]));
+  NT.levStick = tnext++; tileFill(NT.levStick, (x,y) => woodG(x, y, 150));
+  NT.levKnob = tnext++; tileFill(NT.levKnob, (x,y) => [cl(214 + nz(10)), cl(176 + nz(10)), cl(112 + nz(8))]);
 }
 const tex = new THREE.CanvasTexture(atlas);
 
@@ -3045,7 +3089,28 @@ const PART = new Uint8Array(768);
   if(!BLOCK_IDS.includes(PISTON)) BLOCK_IDS.push(PISTON);
   BLT[161] = 15; BLT[179] = 8;
 }
+let COMP0 = 99999;
+const rn = b => (b >= COMP0 && b < COMP0 + 8) ? b - COMP0 + 198 : b;
+function leverBoxes(b){
+  const on = b === LEVERON, s2 = on ? 1 : -1, out = [[.3125,0,.25,.6875,.125,.75, FACE_TILES[COBBLE][0], 0]];
+  for(let k=0; k<4; k++){
+    const cx = .5 + s2*.055*(k + .4), y0 = .125 + k*.075;
+    out.push([cx - .0625, y0, .4375, cx + .0625, y0 + .1, .5625, NT.levStick, 0]);
+  }
+  const kx = .5 + s2*.055*4.4;
+  out.push([kx - .075, .425, .425, kx + .075, .525, .575, NT.levKnob, 0]);
+  return out;
+}
 function pistonBoxes(id){
+  const st = id >= STICKY, f = st ? id - STICKY : id - 191, face = st ? NT.pstStick : NT.pstFace;
+  const H0 = [0,0,1,0,0,0,0,0];
+  // face index: 0:+x 1:-x 2:+y 3:-y 4:+z 5:-z ; f: 0 head -z, 1 head +x, 2 head +z, 3 head -x
+  const hf = [5, 0, 4, 1][f], bk = [4, 1, 5, 0][f];
+  const body = [NT.pstSide, NT.pstSide, NT.pstSide, NT.pstSide, NT.pstSide, NT.pstSide], head = [NT.pstArm, NT.pstArm, NT.pstArm, NT.pstArm, NT.pstArm, NT.pstArm];
+  body[bk] = NT.pstBack; head[hf] = face;
+  return f === 0 ? [[0,0,.25,1,1,1,body,0],[0,0,0,1,1,.25,head,0]] : f === 1 ? [[0,0,0,.75,1,1,body,0],[.75,0,0,1,1,1,head,0]] : f === 2 ? [[0,0,0,1,1,.75,body,0],[0,0,.75,1,1,1,head,0]] : [[.25,0,0,1,1,1,body,0],[0,0,0,.25,1,1,head,0]];
+}
+function pistonBoxesOld(id){
   const st = id >= STICKY, f = st ? id - STICKY : id - 191, P2 = st ? 190 : 11;
   return f === 0 ? [[0,0,.25,1,1,1,181,0],[0,0,0,1,1,.25,P2,0]] : f === 1 ? [[0,0,0,.75,1,1,181,0],[.75,0,0,1,1,1,P2,0]] : f === 2 ? [[0,0,0,1,1,.75,181,0],[0,0,.75,1,1,1,P2,0]] : [[.25,0,0,1,1,1,181,0],[0,0,0,.25,1,1,P2,0]];
 }
@@ -3054,9 +3119,14 @@ function rotBox(bx, f){
   for(let k=0; k<f; k++){ const ax = 1 - z0, az = x0, bx2 = 1 - z1, bz = x1; x0 = Math.min(ax, bx2); x1 = Math.max(ax, bx2); z0 = Math.min(az, bz); z1 = Math.max(az, bz); }
   return [x0, bx[1], z0, x1, bx[4], z1, bx[6], bx[7]];
 }
+function torchPair(x0, z0, f, cap, em){
+  return [rotBox([x0, .125, z0, x0 + .125, .3, z0 + .125, NT.tstem, 0], f), rotBox([x0 - .02, .3, z0 - .02, x0 + .145, .4375, z0 + .145, cap, em], f)];
+}
 function repBoxes(id){
-  const on = id >= 202, f = on ? id - 202 : id - 198, ft = on ? 186 : 187;
-  return [[0,0,0,1,.125,1,188,0], rotBox([.4375,.125,.15,.5625,.42,.275,ft,on ? 1 : 0], f), rotBox([.4375,.125,.62,.5625,.42,.745,ft,on ? 1 : 0], f)];
+  const comp = id >= COMP0 && id < COMP0 + 8, b0 = rn(id), on = b0 >= 202, f = on ? b0 - 202 : b0 - 198, cap = on ? NT.capOn : NT.capOff, em = on ? 1 : 0;
+  const base = [0,0,0,1,.125,1,[NT.repSide, NT.repSide, comp ? NT.cmpTop : NT.repTop, NT.repSide, NT.repSide, NT.repSide],0];
+  if(comp) return [base].concat(torchPair(.4375, .12, f, cap, em), torchPair(.2, .6, f, NT.capOff, 0), torchPair(.675, .6, f, NT.capOff, 0));
+  return [base].concat(torchPair(.4375, .15, f, cap, em), torchPair(.4375, .62, f, cap, em));
 }
 function doorXZ(id){
   const open = id >= DOORO, f = open ? ((id - DOORO) + 1) & 3 : id - DOORC, T = .3125;
@@ -3071,22 +3141,34 @@ function stairBoxes(id){
   return [[0,0,0,1,.5,1], f === 0 ? [0,.5,0,1,1,.5] : f === 1 ? [.5,.5,0,1,1,1] : f === 2 ? [0,.5,.5,1,1,1] : [0,.5,0,.5,1,1]];
 }
 function addPart(buf, x, y, z, b){
-  const bedF = PART[b] === 3 ? (b === 152 ? 0 : b - 180) : PART[b] === 6 ? (b >= 202 ? b - 202 : b - 198) : 0;
-  const boxes = PART[b] === 7 ? fenceBoxes(b, x, y, z) : PART[b] === 8 ? ladderBoxes(b) : (b === WIRE || b === WIREON) ? [[0,0,0,1,.05,1,b === WIRE ? 179 : 180, b === WIREON ? 1 : 0]] : PART[b] === 4 ? pistonBoxes(b) : PART[b] === 6 ? repBoxes(b) : PART[b] === 5 ? doorBoxes(b, x, y, z) : (b === RTON || b === RTOFF) ? [[.4375,0,.4375,.5625,.62,.5625,177,0],[.4,.62,.4,.6,.8,.6,b === RTON ? 186 : 187, b === RTON ? 1 : 0]] : b === TORCH ? [[.4375,0,.4375,.5625,.625,.5625,177,0],[.4,.625,.4,.6,.8,.6,178,1]] : PART[b] === 1 ? [[0,0,0,1,.5,1]] : PART[b] === 3 ? [[0,0,0,1,.5625,1]] : stairBoxes(b), tiles = FACE_TILES[b];
+  const bedF = PART[b] === 3 ? (b === 152 ? 0 : b - 180) : PART[b] === 6 ? (rn(b) >= 202 ? rn(b) - 202 : rn(b) - 198) : 0;
+  const boxes = PART[b] === 7 ? fenceBoxes(b, x, y, z) : PART[b] === 8 ? ladderBoxes(b) : (b === WIRE || b === WIREON) ? [[0,0,0,1,.05,1,b === WIRE ? 179 : 180, b === WIREON ? 1 : 0]] : PART[b] === 4 ? pistonBoxes(b) : PART[b] === 6 ? repBoxes(b) : PART[b] === 5 ? doorBoxes(b, x, y, z) : (b === RTON || b === RTOFF) ? [[.4375,0,.4375,.5625,.5,.5625,NT.tstem,0],[.375,.5,.375,.625,.75,.625,b === RTON ? NT.capOn : NT.capOff, b === RTON ? 1 : 0]] : b === TORCH ? [[.4375,0,.4375,.5625,.5,.5625,NT.tstem,0],[.375,.5,.375,.625,.75,.625,NT.capFlame,1]] : PART[b] === 9 ? leverBoxes(b) : PART[b] === 1 ? [[0,0,0,1,.5,1]] : PART[b] === 3 ? [[0,0,0,1,.5625,1]] : stairBoxes(b), tiles = FACE_TILES[b];
   for(const bx of boxes){
     for(let fi=0; fi<6; fi++){
       const f = FACES[fi], n = f.n;
       const edge = (n[0] === 1 && bx[3] === 1) || (n[0] === -1 && bx[0] === 0) || (n[1] === 1 && bx[4] === 1) || (n[1] === -1 && bx[1] === 0) || (n[2] === 1 && bx[5] === 1) || (n[2] === -1 && bx[2] === 0);
       if(edge){ const nb = getB(x+n[0], y+n[1], z+n[2]); if(LOP[nb] === 15 && !TRANSP[nb]) continue; }
-      const tile = bx[6] !== undefined ? bx[6] : tiles[f.t], col = tile % 8, row = (tile / 8) | 0;
+      const tile = bx[6] !== undefined ? (Array.isArray(bx[6]) ? bx[6][fi] : bx[6]) : tiles[f.t], col = tile % 8, row = (tile / 8) | 0;
       const u0 = col/8 + .001, u1 = (col+1)/8 - .001, vb = 1 - (row+1)/AR + .002, vt = 1 - row/AR - .002;
+      const sub = PART[b] !== 3 && !(PART[b] === 6 && n[1] === 1) && bx[8] !== 1;
+      let au = 0, su = 1, av = 1, sv = 1;
+      if(sub){
+        const A0 = f.v[0], A1 = f.v[1], A3 = f.v[3];
+        au = A1[0] !== A0[0] ? 0 : A1[1] !== A0[1] ? 1 : 2; su = A1[au] - A0[au];
+        av = A3[0] !== A0[0] ? 0 : A3[1] !== A0[1] ? 1 : 2; sv = A3[av] - A0[av];
+      }
       const lt = bx[7] ? 1 : Math.max(.3, LT[Math.max(SLat(x+n[0], y+n[1], z+n[2]), SLat(x, y+1, z))]), base = buf.p.length / 3, sh = f.sh * lt;
       LS(x+n[0], y+n[1], z+n[2]); const pS = gS, pB = gB; LS(x, y+1, z); const bkp = bx[7] ? 1 : bkOf(Math.max(pS, gS), Math.max(pB, gB));
       for(let vi=0; vi<4; vi++){
         const vp = f.v[vi];
         buf.p.push(x + bx[0] + vp[0]*(bx[3]-bx[0]), y + bx[1] + vp[1]*(bx[4]-bx[1]), z + bx[2] + vp[2]*(bx[5]-bx[2]));
-        const ci = (n[1] === 1 && bedF) ? (vi + bedF) & 3 : vi;
-        buf.u.push((ci === 0 || ci === 3) ? u0 : u1, ci < 2 ? vb : vt);
+        if(sub){
+          const cu = bx[au] + vp[au]*(bx[au+3] - bx[au]), cv = bx[av] + vp[av]*(bx[av+3] - bx[av]);
+          buf.u.push(u0 + (su > 0 ? cu : 1 - cu)*(u1 - u0), vb + (sv > 0 ? cv : 1 - cv)*(vt - vb));
+        } else {
+          const ci = (n[1] === 1 && bedF) ? (vi + bedF) & 3 : vi;
+          buf.u.push((ci === 0 || ci === 3) ? u0 : u1, ci < 2 ? vb : vt);
+        }
         buf.c.push(sh, sh, sh); if(buf.bk) buf.bk[buf.c.length/3 - 1] = bkp;
       }
       buf.i.push(base, base+1, base+2, base, base+2, base+3);
@@ -3224,6 +3306,94 @@ const NI = {};
  ['string', 'String (Dhaga)', 'i_string'], ['feather', 'Feather (Par)', 'i_feather'], ['sugar', 'Sugar (Cheeni)', 'i_sugar'], ['brickI', 'Brick (Eent)', 'i_brick'], ['inug', 'Iron Nugget', 'i_inug'], ['gnug', 'Gold Nugget', 'i_gnug'],
  ['clayball', 'Clay Ball', 'i_clay'], ['egg', 'Egg (Anda)', 'i_egg'], ['spyglass', 'Spyglass (Doorbeen)', 'i_spyglass'], ['lantern', 'Lantern', 'i_lantern'], ['trident', 'Trident', 'i_trident']
 ].forEach(([k, nm, t]) => { const id = nid++; NI[k] = id; NAMES[id] = nm; ITEMTILE[id] = NT[t]; ITEM_IDS.push(id); });
+// ---- v26: comparator, lever model, nayi icons ----
+COMP0 = nid; nid += 8;
+const CMPI = nid++; NAMES[CMPI] = 'Comparator'; ITEMTILE[CMPI] = NT.cmpI; ITEM_IDS.push(CMPI); BLOCK_IDS.push(CMPI);
+for(let k=0; k<8; k++){ const id = COMP0 + k; NAMES[id] = 'Comparator'; PLANT[id] = 1; SOLID[id] = 0; LOP[id] = 0; TRANSP[id] = 1; PART[id] = 6; FACE_TILES[id] = [NT.cmpTop, NT.repSide, NT.repSide]; BLOCK_COLOR[id] = 0x808084; NEWH.push([id, 0, 0]); }
+for(const id of [LEVER, LEVERON]){ PART[id] = 9; SOLID[id] = 0; TRANSP[id] = 1; LOP[id] = 0; }
+ITEMTILE[LEVER] = NT.levI; ITEMTILE[PISTON] = NT.pstI; ITEMTILE[TORCH] = NT.torchI; ITEMTILE[RTON] = NT.rtorchI;
+// ---- v26: tools/items ke naye pixel-art icons ----
+{
+  const cl = v => Math.max(0, Math.min(255, v));
+  const hs = (x,y,k) => (((Math.imul(x+1,73856093) ^ Math.imul(y+1,19349663) ^ Math.imul(k+1,83492791)) >>> 0) % 1000) / 1000;
+  const SH = {"pick": "....................................oooooooo......oo33333333oo...o332211112233o.o32211oooo31223oo321oo..o.oo321o321o...ozo..o323311o..ozo...o311ooo..ozo.....ooo....ozo............ozo............ozo............ozo............ozo..............o..............", "axe": ".........ooo............o333o..........o32223o.........o322223o.........o32221o.........o3221o..........oz31o..........ozooo..........ozo............ozo............ozo............ozo............ozo............ozo............ozo..............o..............", "shovel": "..........o33o...........o3223o.........o322223o........o322221o.........o3221o..........oz31o..........ozooo..........ozo............ozo............ozo............ozo............ozo............ozo............ozo............ozo..............o..............", "sword": ".............oo.............o13o...........o13o...........o13o...........o13o......o....o13o......ogo..o13o.......oggoo13o.........ogg13o...........o13o............ozggo..........ozooggo........ozo..ogo.......ozo....o.......ozo..............o..............", "hoe": "......................ooooooo........o3333333o.......o321111o........o31oooo.........o3o.o............o.ozo............ozo............ozo............ozo............ozo............ozo............ozo............ozo............ozo..............o.............."};
+  const PAL = {Wood:[[52,34,14],[120,84,44],[158,112,60],[190,148,86]], Stone:[[40,40,44],[104,104,108],[134,134,138],[176,176,180]], Iron:[[50,50,56],[150,150,158],[208,208,216],[244,244,250]], Gold:[[120,80,6],[214,160,30],[250,214,60],[255,246,160]], Diamond:[[14,90,100],[34,170,180],[92,226,210],[200,252,246]], Copper:[[96,44,30],[170,92,64],[208,120,84],[242,176,136]], Netherite:[[20,16,24],[56,50,60],[80,72,88],[120,110,128]]};
+  const HND = [[40,26,10],[96,64,30],[130,92,48],[168,124,70]];
+  const KMAP = {Pickaxe:'pick', Axe:'axe', Shovel:'shovel', Sword:'sword', Hoe:'hoe'};
+  for(const id of ITEM_IDS.slice()){
+    const m = /^(Wood|Wooden|Stone|Iron|Diamond|Gold|Copper|Netherite) (Pickaxe|Axe|Shovel|Sword|Hoe)/.exec(NAMES[id] || '');
+    if(!m || ITEMTILE[id] === undefined) continue;
+    const P = PAL[m[1] === 'Wooden' ? 'Wood' : m[1]], S = SH[KMAP[m[2]]];
+    tileFill(ITEMTILE[id], (x, y) => {
+      const c = S.charAt(y*16 + x);
+      if(c === '.') return null;
+      if(c === 'o') return P[0];
+      if(c === 'g') return P[1];
+      if(c >= '1' && c <= '3'){ const v = nz(5); const b = P[+c]; return [cl(b[0] + v), cl(b[1] + v), cl(b[2] + v)]; }
+      return HND['xyz'.indexOf(c) + 1];
+    });
+  }
+  // ---- gol/chhote items: shading ke saath ----
+  const sph = (cx, cy, r, base, hi, lo, ol) => (x, y) => {
+    const dx = x - cx, dy = y - cy, d = Math.hypot(dx, dy);
+    if(d > r + .6) return null; if(d > r - .4) return ol;
+    const l = Math.max(0, Math.min(1, .55 - (dx*.55 + dy*.7)/r*.5)), t = l*l*(3 - 2*l);
+    return [cl(lo[0] + (hi[0] - lo[0])*t + nz(4)), cl(lo[1] + (hi[1] - lo[1])*t + nz(4)), cl(lo[2] + (hi[2] - lo[2])*t + nz(4))];
+  };
+  const withSpark = (f, pts, col) => (x, y) => pts.some(q => q[0] === x && q[1] === y) ? col : f(x, y);
+  tileFill(ITEMTILE[SLIME], withSpark(sph(7.5, 8, 5.6, 0, [170,240,130], [60,150,50], [34,92,30]), [[5,5],[6,5],[5,6]], [236,255,220]));
+  tileFill(ITEMTILE[ENDERPEARL], withSpark(sph(7.5, 8, 5.6, 0, [70,200,170], [10,70,64], [6,36,40]), [[5,5],[6,5],[5,6],[9,9],[10,8],[9,10]], [190,255,240]));
+  tileFill(ITEMTILE[REDSTONE], (x, y) => { const e = ((x - 7.5)/6.2)**2 + ((y - 11.2)/4.6)**2; if(y < 6 || e > 1.15) return null; if(e > .95) return [90,6,6]; const v = nz(26); return (hs(x, y, 91) < .12) ? [255, 120, 100] : [cl(200 + v), cl(14 + v*.5), cl(14 + v*.4)]; });
+  tileFill(ITEMTILE[NETHWART], (x, y) => { const d = Math.hypot(x - 7.5, y - 8); if(d > 5.8) return null; if(d > 5) return [60,8,16]; const hl = (x + y) < 11; return hs(x, y, 93) < .2 ? [236,90,96] : hl ? [cl(190 + nz(10)), 40, 48] : [cl(130 + nz(10)), 20, 34]; });
+  const GUNP = ITEMTILE[145] !== undefined ? 145 : null;
+  if(GUNP !== null) tileFill(ITEMTILE[GUNP], (x, y) => { const e = ((x - 7.5)/6.2)**2 + ((y - 11)/4.8)**2; if(y < 6 || e > 1.15) return null; if(e > .95) return [24,24,26]; const v = nz(20); return hs(x, y, 95) < .1 ? [120,120,126] : [cl(62 + v), cl(62 + v), cl(66 + v)]; });
+  const bucket = (liq) => (x, y) => {
+    const t = (y - 4)/9, hw = 5.5 - t*1.8, dx = Math.abs(x - 7.5);
+    if(y >= 4 && y <= 13 && dx < hw + .6){
+      if(dx > hw - .4 || y === 13) return [52,52,58];
+      if(y === 4) return [226,226,234];
+      if(liq && y <= 6) return liq[(y + x) % 3 === 0 ? 1 : 0];
+      if(y === 5 && !liq) return [60,60,66];
+      const v = nz(6); return x < 6 ? [cl(220 + v), cl(220 + v), cl(228 + v)] : x < 10 ? [cl(184 + v), cl(184 + v), cl(192 + v)] : [cl(140 + v), cl(140 + v), cl(150 + v)];
+    }
+    if(y >= 2 && y <= 3 && (x === 3 || x === 12 || (y === 2 && x > 3 && x < 12))) return [88,88,96];
+    return null;
+  };
+  tileFill(ITEMTILE[BUCKET], bucket(null));
+  tileFill(ITEMTILE[WBUCKET], bucket([[40,90,230],[110,160,255]]));
+  tileFill(ITEMTILE[LAVABUCKET], bucket([[240,110,10],[255,210,60]]));
+  tileFill(ITEMTILE[20], (x, y) => { // chamda (hide)
+    const m = (x > 2 && x < 13 && y > 2 && y < 13) && !((x < 5 && y < 5) || (x > 10 && y < 5 && y + x > 14) || (x > 10 && y > 10) || (x < 5 && y > 10 && x + (15 - y) < 8));
+    if(!m) return null; const edge = !((x > 3 && x < 12 && y > 3 && y < 12)); if(edge) return [70,40,20];
+    const v = nz(12); return hs(x, y, 97) < .14 ? [cl(120 + v), cl(76 + v), cl(40 + v)] : [cl(158 + v), cl(106 + v), cl(62 + v)]; });
+  // ---- armor: outline + shading ----
+  const APAL = {Leather:[[60,34,16],[110,66,32],[150,96,52],[190,128,76]], Iron:PAL.Iron, Gold:PAL.Gold, Diamond:PAL.Diamond, Copper:PAL.Copper, Netherite:PAL.Netherite};
+  const SPAN = {
+    Helmet: [[3,4,11],[4,3,12],[5,3,12],[6,3,12],[7,3,5],[7,10,12],[8,3,5],[8,10,12],[9,3,5],[9,10,12]],
+    Chestplate: [[2,1,4],[2,11,14],[3,1,5],[3,10,14],[4,1,14],[5,1,4],[5,5,10],[5,11,14],[6,1,3],[6,4,11],[6,12,14],[7,4,11],[8,4,11],[9,4,11],[10,4,11],[11,4,11],[12,4,11],[13,5,10]],
+    Leggings: [[2,3,12],[3,3,12],[4,3,12],[5,3,12],[6,3,6],[6,9,12],[7,3,6],[7,9,12],[8,3,6],[8,9,12],[9,3,6],[9,9,12],[10,3,6],[10,9,12],[11,3,6],[11,9,12],[12,3,6],[12,9,12]],
+    Boots: [[6,3,6],[6,9,12],[7,3,6],[7,9,12],[8,3,6],[8,9,12],[9,3,6],[9,9,12],[10,2,7],[10,8,13],[11,1,7],[11,8,14],[12,1,7],[12,8,14]]
+  };
+  for(const id of ITEM_IDS.slice()){
+    const m = /^(Leather|Iron|Gold|Diamond|Copper|Netherite) (Helmet|Chestplate|Leggings|Boots)/.exec(NAMES[id] || '');
+    if(!m || ITEMTILE[id] === undefined) continue;
+    const P = APAL[m[1]], set = new Set();
+    for(const [y, x0, x1] of SPAN[m[2]]) for(let x=x0; x<=x1; x++) set.add(y*16 + x);
+    const has = (x, y) => x >= 0 && y >= 0 && x < 16 && y < 16 && set.has(y*16 + x);
+    tileFill(ITEMTILE[id], (x, y) => {
+      if(!has(x, y)){ return (has(x-1, y) || has(x+1, y) || has(x, y-1) || has(x, y+1)) ? P[0] : null; }
+      const lt = !has(x, y-1) || !has(x-1, y), dk = !has(x, y+1) || !has(x+1, y), v = nz(6);
+      const b = P[lt && !dk ? 3 : dk && !lt ? 1 : 2];
+      return [cl(b[0] + v), cl(b[1] + v), cl(b[2] + v)];
+    });
+  }
+  // repeater icon
+  tileFill(ITEMTILE[REP], (x, y) => {
+    if(y >= 8 && y <= 14 && x >= 1 && x <= 14){ if(y === 14 || x === 1 || x === 14 || y === 8) return [74,74,80]; return (x === 7 || x === 8) ? [cl(150 + nz(10)), 20, 20] : [cl(150 + nz(8)), cl(150 + nz(8)), cl(154 + nz(8))]; }
+    if(y >= 4 && y <= 7 && (x === 5 || x === 10)) return (y <= 5) ? [cl(236 + nz(10)), cl(70 + nz(12)), 50] : [cl(150 + nz(8)), cl(100 + nz(8)), cl(60 + nz(8))];
+    return null; });
+  tex.needsUpdate = true;
+}
 // naye tool/block ke recipe helpers neeche
 const icons = {};
 for(const id of ITEM_IDS) icons[id] = iconURL(id);
@@ -3305,7 +3475,7 @@ const catOf = id => {
   if(isArmor(id)) return 3;
   if((id >= 44 && id <= 60) || id === NI.spyglass || id === NI.trident || id === NI.lantern || TXI[id] || id === SHEARS || id === BOW || id === ARROW || id === FISHROD || id === FLINTSTEEL || id === BUCKET || id === WBUCKET || id === LAVABUCKET || id === COMPASS || id === CLOCK || id === BOAT) return 2;
   if(FOOD[id] !== undefined || (id >= P_HEAL && id <= P_FIRE)) return 4;
-  if([REDSTONE, LEVER, LAMP, PISTON, STICKY, REP, DOORI, TORCH, REDBLOCK, SLIME].includes(id)) return 5;
+  if([REDSTONE, LEVER, LAMP, PISTON, STICKY, REP, CMPI, DOORI, TORCH, REDBLOCK, SLIME].includes(id)) return 5;
   if(FACE_TILES[id]) return 1;
   return 6;
 };
@@ -3707,8 +3877,9 @@ function moveBoat(vx, vz, dt){
 }
 // ---- Redstone: wire, lever, block, torch, repeater, lamp, piston, sticky piston, door ----
 const isPiston = b => (b >= 191 && b <= 194) || (b >= STICKY && b <= STICKY + 3);
-const isRep = b => b >= 198 && b <= 205;
-const isRs = id => id === LAMP || id === LAMPON || id === REDBLOCK || id === LEVER || id === LEVERON || id === WIRE || id === WIREON || id === RTON || id === RTOFF || isRep(id) || isPiston(id);
+const isRep = b => (b >= 198 && b <= 205) || (b >= COMP0 && b < COMP0 + 8);
+const compMode = new Map();
+const isRs = id => isRep(id) || id === LAMP || id === LAMPON || id === REDBLOCK || id === LEVER || id === LEVERON || id === WIRE || id === WIREON || id === RTON || id === RTOFF || isRep(id) || isPiston(id);
 const RS_N6 = [[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]];
 const RS_NB = RS_N6.concat([[1,1,0],[-1,1,0],[0,1,1],[0,1,-1],[1,-1,0],[-1,-1,0],[0,-1,1],[0,-1,-1]]);
 const DIR4 = [[0,-1],[1,0],[0,1],[-1,0]];
@@ -3716,7 +3887,7 @@ const IMMOV = new Set([BEDROCK, OBSIDIAN, CHEST, FURNACE, ENCHTABLE, ANVIL, BREW
 const repD = new Map(), rsSched = [];
 const emits = b => b === LEVERON || b === REDBLOCK || b === RTON;
 function repFeeds(t, nx, ny, nz, x, y, z){   // kya ON repeater (nx,ny,nz) cell (x,y,z) ko power de raha hai
-  if(t < 202 || t > 205) return false; const d = DIR4[t - 202]; return ny === y && nx + d[0] === x && nz + d[1] === z;
+  t = rn(t); if(t < 202 || t > 205) return false; const d = DIR4[t - 202]; return ny === y && nx + d[0] === x && nz + d[1] === z;
 }
 function srcAdj(x,y,z){ for(const d of RS_N6){ const nx = x+d[0], ny = y+d[1], nz = z+d[2], t = getB(nx,ny,nz); if(emits(t) || repFeeds(t, nx, ny, nz, x, y, z)) return true; } return false; }
 function pwAt(x,y,z){ if(srcAdj(x,y,z)) return true; for(const d of RS_N6) if(getB(x+d[0], y+d[1], z+d[2]) === WIREON) return true; return false; }
@@ -3783,10 +3954,14 @@ function updateLamps(x,y,z){
   for(const l of lamps){ const on = pwAt(l[0],l[1],l[2]), b = getB(l[0],l[1],l[2]); if(on !== (b === LAMPON)) setBlock(l[0],l[1],l[2], on ? LAMPON : LAMP); }
   for(const pp of pists) pistonUpdate(pp[0], pp[1], pp[2], pwAt(pp[0], pp[1], pp[2]));
   for(const r of reps){
-    const b = getB(r[0],r[1],r[2]), on = b >= 202, f = on ? b - 202 : b - 198, d = DIR4[f];
+    const b0 = getB(r[0],r[1],r[2]), b = rn(b0), isC = b0 >= COMP0, on = b >= 202, f = on ? b - 202 : b - 198, d = DIR4[f];
     const bx = r[0] - d[0], bz = r[2] - d[1], tb = getB(bx, r[1], bz);
-    const inp = tb === WIREON || emits(tb) || repFeeds(tb, bx, r[1], bz, r[0], r[1], r[2]);
     const k = chestKey(r[0], r[1], r[2]);
+    let inp = tb === WIREON || emits(tb) || repFeeds(tb, bx, r[1], bz, r[0], r[1], r[2]);
+    if(isC){
+      if(tb === CHEST){ const cc = chests.get(chestKey(bx - 0, r[1], bz)); inp = !!cc && Object.values(cc).some(v => v > 0); }
+      if(compMode.get(k)){ const sx = r[0] + d[1], sz = r[2] + d[0]; const side = [[sx, sz], [r[0] - d[1], r[2] - d[0]]].some(q => { const t2 = getB(q[0], r[1], q[1]); return t2 === WIREON || emits(t2); }); if(side) inp = false; }
+    }
     for(let i=rsSched.length-1; i>=0; i--) if(rsSched[i].k === k) rsSched.splice(i, 1);
     if(inp !== on) rsSched.push({k, x:r[0], y:r[1], z:r[2], to:inp, t:.2*(repD.get(k) || 1)});
   }
@@ -3795,14 +3970,16 @@ function updateRsTimers(dt){
   for(let i=rsSched.length-1; i>=0; i--){
     const r = rsSched[i]; r.t -= dt; if(r.t > 0) continue;
     rsSched.splice(i, 1);
-    const b = getB(r.x, r.y, r.z); if(!isRep(b)) continue;
-    const f = b >= 202 ? b - 202 : b - 198;
-    setBlock(r.x, r.y, r.z, (r.to ? 202 : 198) + f); sfx('place', 600, .2);
+    const b0 = getB(r.x, r.y, r.z); if(!isRep(b0)) continue;
+    const b = rn(b0), f = b >= 202 ? b - 202 : b - 198;
+    setBlock(r.x, r.y, r.z, (r.to ? 202 : 198) + f + (b0 >= COMP0 ? COMP0 - 198 : 0)); sfx('place', 600, .2);
     updateLamps(r.x, r.y, r.z);
   }
 }
 function cycleRep(h){
-  const k = chestKey(h.x, h.y, h.z), n = ((repD.get(k) || 1) % 4) + 1;
+  const k = chestKey(h.x, h.y, h.z);
+  if(h.b >= COMP0){ compMode.set(k, !compMode.get(k)); flash('Comparator: ' + (compMode.get(k) ? 'Subtract mode' : 'Compare mode (chest padhta hai)')); sfx('place', 700, .2); updateLamps(h.x, h.y, h.z); return; }
+  const n = ((repD.get(k) || 1) % 4) + 1;
   repD.set(k, n); flash('Repeater delay: ' + n + ' tick'); sfx('place', 700, .2);
 }
 // ---- Doors ----
@@ -4202,7 +4379,7 @@ function breakBlock(x,y,z,b){
   if(PART[b] === 8) id = LADDER0;
   if(b >= 181 && b <= 183) id = BED;
   if(b === WIRE || b === WIREON) id = REDSTONE; if(b >= 192 && b <= 194) id = PISTON; if(b === PHEAD || b === PHEADS) id = 0;
-  if(b === RTOFF) id = RTON; if(b >= 199 && b <= 205) id = REP; if(b >= 207 && b <= 209) id = STICKY;
+  if(b === RTOFF) id = RTON; if(b >= 199 && b <= 205) id = REP; if(b >= COMP0 && b < COMP0 + 8) id = CMPI; if(b >= 207 && b <= 209) id = STICKY;
   if(b >= DOORC && b <= DOORO + 3){ id = DOORI; for(const dy of [1,-1]){ const o = getB(x, y + dy, z); if(o >= DOORC && o <= DOORO + 3) setBlock(x, y + dy, z, AIR); } }
   if(b === LAMPON) id = LAMP; if(b === LEVERON) id = LEVER; if(b === SPAWNER) id = 0;
   if(b === CHEST) dropChest(x, y, z);
@@ -4229,7 +4406,7 @@ function breakBlock(x,y,z,b){
 }
 function blockGeo(id){
   const ft = FACE_TILES[id], buf = {p:[], u:[], c:[], i:[]};
-  if(ft && id !== WATER && !PLANT[id]){
+  if(ft && id !== WATER && !PLANT[id] && ITEMTILE[id] === undefined){
     for(let fi=0; fi<6; fi++){
       const f = FACES[fi], tile = ft[f.t], col = tile % 8, row = (tile / 8) | 0, base = buf.p.length / 3;
       const u0 = col/8 + .001, u1 = (col+1)/8 - .001, vb = 1 - (row+1)/AR + .002, vt = 1 - row/AR - .002;
@@ -4242,12 +4419,7 @@ function blockGeo(id){
       buf.i.push(base, base+1, base+2, base, base+2, base+3);
     }
   } else {
-    const tile = iconTile(id), col = tile % 8, row = (tile / 8) | 0;
-    const u0 = col/8 + .001, u1 = (col+1)/8 - .001, vb = 1 - (row+1)/AR + .002, vt = 1 - row/AR - .002;
-    buf.p.push(-.5,-.5,0, .5,-.5,0, .5,.5,0, -.5,.5,0);
-    buf.u.push(u0,vb, u1,vb, u1,vt, u0,vt);
-    for(let k=0; k<4; k++) buf.c.push(1,1,1);
-    buf.i.push(0,1,2, 0,2,3);
+    extrudeInto(buf, iconTile(id), .1);
   }
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(buf.p), 3));
@@ -4260,7 +4432,7 @@ const drops = [], dropGeos = {};
 const dropMat = new THREE.MeshBasicMaterial({map:tex, vertexColors:true, alphaTest:.5, side:THREE.DoubleSide});
 function spawnDrop(id, x, y, z){
   if(drops.length >= 70){ const o = drops.shift(); scene.remove(o.m); }
-  const g = dropGeos[id] || (dropGeos[id] = blockGeo(id)), cube = !!FACE_TILES[id] && !PLANT[id];
+  const g = dropGeos[id] || (dropGeos[id] = blockGeo(id)), cube = !!FACE_TILES[id] && !PLANT[id] && ITEMTILE[id] === undefined;
   const m = new THREE.Mesh(g, dropMat), s = cube ? .26 : .42;
   m.scale.set(s, s, s); scene.add(m);
   drops.push({m, id, x, y, z, vx:(Math.random()-.5)*2.2, vy:3 + Math.random()*1.5, vz:(Math.random()-.5)*2.2, age:0, ph:Math.random()*6});
@@ -4390,6 +4562,7 @@ SMELT[NETHERRACK] = NETHBRICK;
   shaped(NBK.sealantern, 1, ['PPP','PCP','PPP'], {P:NBK.prismarine, C:GLASS});
   shaped(NBK.copperblk, 1, ['CCC','CCC','CCC'], {C:COPPERINGOT});
   shaped(NBK.boneblk, 1, ['BBB','BBB','BBB'], {B:BONE});
+  shaped(CMPI, 1, [' T ','TQT','SSS'], {T:RTON, Q:QUARTZI, S:STONE});
   shaped(NI.lantern, 1, ['NNN','NTN','NNN'], {N:NI.inug, T:TORCH});
   shaped(NI.inug, 9, ['I'], {I:IRONINGOT}); shaped(IRONINGOT, 1, ['NNN','NNN','NNN'], {N:NI.inug});
   shaped(NI.gnug, 9, ['I'], {I:GOLDINGOT}); shaped(GOLDINGOT, 1, ['NNN','NNN','NNN'], {N:NI.gnug});
@@ -4765,7 +4938,7 @@ function action(){
   if(!breakMode && cb === REDSTONE){ placeWire(h); return; }
   if(!breakMode && cb === DOORI){ placeDoor(h); return; }
   if(!breakMode && h.b >= DOORC && h.b <= DOORO + 3){ toggleDoor(h); return; }
-  if(!breakMode && h.b >= 198 && h.b <= 205){ cycleRep(h); return; }
+  if(!breakMode && isRep(h.b)){ cycleRep(h); return; }
   if(!breakMode && (h.b === LEVER || h.b === LEVERON)){ setBlock(h.x, h.y, h.z, h.b === LEVER ? LEVERON : LEVER); sfx('place', 400, .5); updateLamps(h.x, h.y, h.z); return; }
   if(!breakMode && (h.b === BED || (h.b >= 181 && h.b <= 183))){ sleepBed(h); return; }
   if(breakMode){
@@ -4811,6 +4984,7 @@ function action(){
     }
     if(cur === STICKY) placed = STICKY + [0,3,2,1][((Math.round(yaw / (Math.PI/2)) % 4) + 4) % 4];
     if(cur === REP) placed = 198 + [0,3,2,1][((Math.round(yaw / (Math.PI/2)) % 4) + 4) % 4];
+    if(cur === CMPI) placed = COMP0 + [0,3,2,1][((Math.round(yaw / (Math.PI/2)) % 4) + 4) % 4];
     if(cur === PISTON) placed = PISTON + [0,3,2,1][((Math.round(yaw / (Math.PI/2)) % 4) + 4) % 4];
     if(cur === BED) placed = [152,181,182,183][((Math.round(yaw / (Math.PI/2)) % 4) + 4) % 4];
     setBlock(px, py, pz, placed);
@@ -4853,13 +5027,48 @@ function updateMining(dt){
 // ================= Main loop =================
 // ----- Haath mein pakda item (cube ya chapta item) -----
 const handMat = new THREE.MeshBasicMaterial({map:tex, vertexColors:true, alphaTest:.5, depthTest:false, fog:false, side:THREE.DoubleSide});
+const extPix = {};
+function itemPixels(tile){
+  if(extPix[tile] !== undefined) return extPix[tile];
+  let d = null;
+  try{ d = atlas.getContext('2d').getImageData((tile % 8)*16, ((tile / 8) | 0)*16, 16, 16).data; }catch(e){ d = null; }
+  return extPix[tile] = d;
+}
+function extrudeInto(buf, tile, T){
+  const col = tile % 8, row = (tile / 8) | 0, base0 = buf.p.length / 3;
+  const u0 = col/8 + .001, u1 = (col+1)/8 - .001, vb = 1 - (row+1)/AR + .002, vt = 1 - row/AR - .002, h = T/2;
+  for(const [z, sh] of [[h, 1], [-h, .72]]){
+    const b = buf.p.length / 3;
+    buf.p.push(-.5,-.5,z, .5,-.5,z, .5,.5,z, -.5,.5,z);
+    buf.u.push(u0,vb, u1,vb, u1,vt, u0,vt);
+    for(let k=0; k<4; k++) buf.c.push(sh, sh, sh);
+    buf.i.push(b, b+1, b+2, b, b+2, b+3);
+  }
+  const d = itemPixels(tile); if(!d) return;
+  const A = (px, py) => (px < 0 || py < 0 || px > 15 || py > 15) ? 0 : d[(py*16 + px)*4 + 3];
+  for(let py=0; py<16; py++) for(let px=0; px<16; px++){
+    if(A(px, py) < 128) continue;
+    const u = (col*16 + px + .5)/128, v = 1 - (row*16 + py + .5)/(AR*16);
+    const x0 = -.5 + px/16, x1 = x0 + 1/16, y1 = .5 - py/16, y0 = y1 - 1/16;
+    const quad = (a, b2, c, e, sh) => {
+      const b = buf.p.length / 3;
+      buf.p.push(a[0],a[1],a[2], b2[0],b2[1],b2[2], c[0],c[1],c[2], e[0],e[1],e[2]);
+      for(let k=0; k<4; k++){ buf.u.push(u, v); buf.c.push(sh, sh, sh); }
+      buf.i.push(b, b+1, b+2, b, b+2, b+3);
+    };
+    if(A(px-1, py) < 128) quad([x0,y0,-h],[x0,y0,h],[x0,y1,h],[x0,y1,-h], .62);
+    if(A(px+1, py) < 128) quad([x1,y0,h],[x1,y0,-h],[x1,y1,-h],[x1,y1,h], .62);
+    if(A(px, py-1) < 128) quad([x0,y1,h],[x1,y1,h],[x1,y1,-h],[x0,y1,-h], .9);
+    if(A(px, py+1) < 128) quad([x0,y0,-h],[x1,y0,-h],[x1,y0,h],[x0,y0,h], .5);
+  }
+}
 let handMesh = null, handId = -1, swing = 0;
 function refreshHeld(){
   if(handMesh){ camera.remove(handMesh); handMesh.geometry.dispose(); handMesh = null; }
   handId = hot[sel];
   if(!handId) return;
   const id = handId, ft = FACE_TILES[id], buf = {p:[], u:[], c:[], i:[]};
-  const cube = ft && id !== WATER && !PLANT[id] && id !== 20;
+  const cube = ft && id !== WATER && !PLANT[id] && id !== 20 && ITEMTILE[id] === undefined;
   if(cube){
     for(let fi=0; fi<6; fi++){
       const f = FACES[fi], tile = ft[f.t], col = tile % 8, row = (tile / 8) | 0, base = buf.p.length / 3;
@@ -4873,12 +5082,7 @@ function refreshHeld(){
       buf.i.push(base, base+1, base+2, base, base+2, base+3);
     }
   } else {
-    const tile = iconTile(id), col = tile % 8, row = (tile / 8) | 0;
-    const u0 = col/8 + .001, u1 = (col+1)/8 - .001, vb = 1 - (row+1)/AR + .002, vt = 1 - row/AR - .002;
-    buf.p.push(-.5,-.5,0, .5,-.5,0, .5,.5,0, -.5,.5,0);
-    buf.u.push(u0,vb, u1,vb, u1,vt, u0,vt);
-    for(let k=0; k<4; k++) buf.c.push(1,1,1);
-    buf.i.push(0,1,2, 0,2,3);
+    extrudeInto(buf, iconTile(id), .1);
   }
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(buf.p), 3));
@@ -4889,8 +5093,8 @@ function refreshHeld(){
   handMesh.renderOrder = 50; handMesh.frustumCulled = false;
   const bx0 = cube ? .44 : .4, by0 = cube ? -.4 : -.34, bz0 = -.78, s = cube ? .3 : .52;
   handMesh.scale.set(s, s, s);
-  handMesh.userData = {bx:bx0, by:by0, bz:bz0, rx:cube ? .25 : .1, ry:cube ? -.6 : -.35};
-  handMesh.rotation.set(handMesh.userData.rx, handMesh.userData.ry, 0);
+  handMesh.userData = {bx:bx0, by:by0, bz:bz0, rx:cube ? .25 : .15, ry:cube ? -.6 : -.75, rz:cube ? 0 : -.12};
+  handMesh.rotation.set(handMesh.userData.rx, handMesh.userData.ry, handMesh.userData.rz);
   camera.add(handMesh);
 }
 
