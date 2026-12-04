@@ -94,6 +94,7 @@
   .recipe i{display:block;width:28px;height:28px;background-size:100% 100%;image-rendering:pixelated;background-color:#8b8b8b}
   #invClose{margin-top:6px;text-align:center;padding:10px;background:#8b8b8b;border:3px solid;border-color:#fff #373737 #373737 #fff;color:#fff;font-weight:bold;text-shadow:2px 2px #3f3f3f}
   #pauseBtn{right:10px;top:56px;width:40px;height:40px;font-weight:bold}
+  #camBtn{right:10px;top:104px;width:40px;height:40px;font-size:11px;font-weight:bold}
   #flyBtn{right:24px;bottom:300px;width:76px;height:44px;border-radius:14px;display:none}
   #downBtn{left:24px;bottom:170px;width:64px;height:44px;border-radius:14px;display:none}
   @media (max-width:560px){#flyBtn{bottom:314px}}
@@ -149,6 +150,7 @@
 <div id="joy"><div id="knob"></div></div>
 <div class="btn" id="jump">Kudo</div>
 <div class="btn" id="mode">Todo</div>
+<div class="btn" id="camBtn">Cam</div>
 <div class="btn" id="invBtn">Bag</div>
 <div class="btn" id="pauseBtn">II</div>
 <div class="btn" id="flyBtn">Udo</div>
@@ -208,6 +210,7 @@
 <div id="pause" class="scr">
   <div class="ttl">Khel ruka hua hai</div>
   <div class="mb" id="bResume">Khel Jaari Rakho</div>
+  <div class="mb" id="bMode">Game Mode</div>
   <div class="mb" id="bPSet">Settings</div>
   <div class="mb" id="bQuit">Save karke Bahar</div>
 </div>
@@ -343,11 +346,25 @@ const LVG = []; { let sd = 7; const r = () => { sd = (sd*16807) % 2147483647; re
 function lvN(oct, fx, fy){ const n = oct ? 8 : 4, a = LVG[oct], x0 = Math.floor(fx), y0 = Math.floor(fy), tx = fx - x0, ty = fy - y0, sx = tx*tx*(3-2*tx), sy = ty*ty*(3-2*ty), M = v => ((v % n) + n) % n, G = (i,j) => a[M(j)*n + M(i)]; return (G(x0,y0)*(1-sx) + G(x0+1,y0)*sx)*(1-sy) + (G(x0,y0+1)*(1-sx) + G(x0+1,y0+1)*sx)*sy; }
 function lavaTile(ph){
   tileFill(79, (x,y) => {
-    const v = lvN(0, x/4, (y + ph)/4)*.62 + lvN(1, x/2, (y + ph*1.5)/2)*.38;
+    const v = lvN(0, x/4, (y - ph)/4)*.62 + lvN(1, x/2, (y - ph*1.5)/2)*.38;
     if(v < .34) return [150 + v*60, 24, 0];
     if(v < .52) return [214, 62 + (v-.34)*120, 4];
     if(v < .68) return [248, 124 + (v-.52)*160, 14];
     return [255, 206 + (v-.68)*120, 70 + (v-.68)*200];
+  });
+}
+const hs = (x,y,k) => (((Math.imul(x+1,73856093) ^ Math.imul(y+1,19349663) ^ Math.imul(k+1,83492791)) >>> 0) % 1000) / 1000;
+function fireTile(ph){
+  tileFill(NT.fire, (x,y) => {
+    const h = y/15, ex = 1 - Math.abs(x - 7.5)/9;
+    const n = lvN(0, x/4, (y + ph*2.4)/4)*.6 + lvN(1, x/2, (y + ph*3.2)/2)*.4;
+    const v = n + (1 - h)*0 + (ex - .5)*.55 + (h - .35)*.75 + hs(x, y, 5)*.06;
+    if(v < .46 + (1 - h)*.0 && h < .97) return v < .38 ? null : [190, 36, 0];
+    if(y < 3 && v < .55) return null;
+    if(v < .66) return [226, 70, 4];
+    if(v < .86) return [255, 128, 12];
+    if(v < 1.04) return [255, 192, 40];
+    return [255, 238, 140];
   });
 }
 lavaTile(0);
@@ -992,7 +1009,7 @@ function addPlant(buf, x, y, z, b){
   LS(x,y,z); const bkv = EMIT[b] ? 1 : bkOf(gS, gB);
   const l = EMIT[b] ? 1 : LT[SLat(x,y,z)], t = FACE_TILES[b][0], col = t % 8, row = (t / 8) | 0;
   const u0 = col/8 + .001, u1 = (col+1)/8 - .001, vb = 1 - (row+1)/AR + .002, vt = 1 - row/AR - .002;
-  const pf = (b === PORTAL || b === ENDPORTAL) ? 0 : .3, ox = (hash(x,z) - .5)*pf, oz = (hash(z, x+7) - .5)*pf, c = x + z*Wd;
+  const pf = (b === PORTAL || b === ENDPORTAL || b === FIRE) ? 0 : .3, ox = (hash(x,z) - .5)*pf, oz = (hash(z, x+7) - .5)*pf, c = x + z*Wd;
   let tr = 1, tg = 1, tb = 1;
   if(b === TALLGRASS){ tr = TINT[c*3]; tg = TINT[c*3+1]; tb = TINT[c*3+2]; }
   const quads = [[[0,0,0],[1,0,1],[1,1,1],[0,1,0]], [[0,0,1],[1,0,0],[1,1,0],[0,1,1]]];
@@ -1025,7 +1042,7 @@ function buildChunk(cx, cz){
   for(let y=0; y<=ymax; y++) for(let z=z0; z<z0+CS; z++) for(let x=x0; x<x0+CS; x++){
     const b = W[x + z*Wd + y*WD];
     if(b === AIR) continue;
-    if(PLANT[b]){ if(b === TORCH || b === WIRE || b === WIREON || b === RTON || b === RTOFF || PART[b] === 6) addPart(O, x, y, z, b); else addPlant(P, x, y, z, b); continue; }
+    if(PLANT[b]){ if(b === FIRE) fireSet.add(x + z*Wd + y*WD); if(b === TORCH || b === WIRE || b === WIREON || b === RTON || b === RTOFF || PART[b] === 6) addPart(O, x, y, z, b); else addPlant(P, x, y, z, b); continue; }
     if(PART[b]){ addPart(O, x, y, z, b); continue; }
     if(LOP[b] === 15 && x > 0 && x < Wd-1 && z > 0 && z < Dd-1 && y > 0 && y < H-1){
       const q = x + z*Wd + y*WD;
@@ -1041,7 +1058,7 @@ function buildChunk(cx, cz){
       if(isW) vis = nb === AIR || LEAFY[nb] === 1 || nb === GLASS;
       else if(LEAFY[b] === 1) vis = nb === AIR || nb === WATER || nb === GLASS || PLANT[nb] === 1;
       else if(b === GLASS) vis = nb === AIR || nb === WATER || LEAFY[nb] === 1 || PLANT[nb] === 1;
-      else vis = TRANSP[nb] === 1;
+      else vis = TRANSP[nb] === 1 || (nb === LAVA && b !== LAVA);
       if(isW && nb === WATER && f.n[1] === 0 && wTop){
         if(getB(nx, y+1, nz) !== WATER && waterH(nx, y, nz) < waterH(x, y, z)) vis = true;
       }
@@ -1254,7 +1271,7 @@ function tickLava(){
   if(!lq.size) return;
   const batch = Array.from(lq).slice(0, 120);
   for(const i of batch) lq.delete(i);
-  for(const i of batch){ const y = (i / WD) | 0, r = i - y*WD, z = (r / Wd) | 0, x = r - z*Wd; lavaStep(x,y,z); }
+  for(const i of batch){ const y = (i / WD) | 0, r = i - y*WD, z = (r / Wd) | 0, x = r - z*Wd; lavaStep(x,y,z); if(W[i] === LAVA && Math.random() < .3) lavaIgnite(x,y,z); }
 }
 function tickWater(){
   if(!wq.size) return;
@@ -3343,6 +3360,10 @@ const CMPI = nid++; NAMES[CMPI] = 'Comparator'; ITEMTILE[CMPI] = NT.cmpI; ITEM_I
 for(let k=0; k<8; k++){ const id = COMP0 + k; NAMES[id] = 'Comparator'; PLANT[id] = 1; SOLID[id] = 0; LOP[id] = 0; TRANSP[id] = 1; PART[id] = 6; FACE_TILES[id] = [NT.cmpTop, NT.repSide, NT.repSide]; BLOCK_COLOR[id] = 0x808084; NEWH.push([id, 0, 0]); }
 for(const id of [LEVER, LEVERON]){ PART[id] = 9; SOLID[id] = 0; TRANSP[id] = 1; LOP[id] = 0; }
 ITEMTILE[LEVER] = NT.levI; ITEMTILE[PISTON] = NT.pstI; ITEMTILE[TORCH] = NT.torchI; ITEMTILE[RTON] = NT.rtorchI;
+// ---- v30: Fire ----
+NT.fire = tnext++; fireTile(0);
+const FIRE = nid++; NAMES[FIRE] = 'Fire'; PLANT[FIRE] = 1; SOLID[FIRE] = 0; LOP[FIRE] = 0; TRANSP[FIRE] = 1; EMIT[FIRE] = 1; BLT[FIRE] = 13;
+FACE_TILES[FIRE] = [NT.fire, NT.fire, NT.fire]; BLOCK_COLOR[FIRE] = 0xe86a10; NEWH.push([FIRE, 0, 0]);
 // ---- v28: sab materials ke Hoe ----
 const HOES = new Set(); HOES.add(HOE);
 const HOEMATS = [['Stone', () => COBBLE], ['Iron', () => IRONINGOT], ['Gold', () => GOLDINGOT], ['Diamond', () => DIAMOND], ['Copper', () => COPPERINGOT]];
@@ -4415,6 +4436,7 @@ function breakBlock(x,y,z,b){
   if(PART[b] === 8) id = LADDER0;
   if(b >= 181 && b <= 183) id = BED;
   if(b === WIRE || b === WIREON) id = REDSTONE; if(b >= 192 && b <= 194) id = PISTON; if(b === PHEAD || b === PHEADS) id = 0;
+  if(b === FIRE) id = 0;
   if(b === RTOFF) id = RTON; if(b >= 199 && b <= 205) id = REP; if(b >= COMP0 && b < COMP0 + 8) id = CMPI; if(b >= 207 && b <= 209) id = STICKY;
   if(b >= DOORC && b <= DOORO + 3){ id = DOORI; for(const dy of [1,-1]){ const o = getB(x, y + dy, z); if(o >= DOORC && o <= DOORO + 3) setBlock(x, y + dy, z, AIR); } }
   if(b === LAMPON) id = LAMP; if(b === LEVERON) id = LEVER; if(b === SPAWNER) id = 0;
@@ -4958,7 +4980,7 @@ function action(){
   if(!h && !breakMode && cb === ENDEREYE){ flash('Ender Eye: ' + strongholdHint()); return; }
   if(!h) return;
   if(!breakMode && h.b === ENCHTABLE){ openEnchant(); return; }
-  if(!breakMode && cb === FLINTSTEEL){ if(!lightPortal(h, PORTAL)) flash('Chakmak: obsidian frame (4x5) ke andar use karo'); return; }
+  if(!breakMode && cb === FLINTSTEEL){ if(lightPortal(h, PORTAL)) return; if(igniteFace(h)){ sfx('step', 900, .25); return; } flash('Chakmak: block par use karo (aag lagegi) ya obsidian frame ke andar'); return; }
   if(!breakMode && cb === ENDEREYE){ if(!placeEye(h)) flash('Ender Eye: ' + strongholdHint()); return; }
   if(!breakMode && cb === WITHERSKULL){
     if(peaceful){ flash('Peaceful mode me boss nahi aate'); return; }
@@ -5098,6 +5120,104 @@ function extrudeInto(buf, tile, T){
     if(A(px, py+1) < 128) quad([x0,y0,-h],[x1,y0,-h],[x1,y0,h],[x0,y0,h], .5);
   }
 }
+// ---- v30: Fire logic ----
+const fireSet = new Set(); let fireAcc = 0, FLAM = null;
+const NB6 = [[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]];
+function flamInit(){ FLAM = new Uint8Array(768); for(const id of BLOCK_IDS){ const nm = NAMES[id] || ''; if(/Log|Plank|Leaves|Wool|Bookshelf|Hay|Fence|Door|Sapling|Tall Grass|Dead Bush|Crafting|Carpet|Wood/.test(nm) && !/Ore|Stone/.test(nm)) FLAM[id] = 1; } }
+function putFire(x,y,z){ const c = getB(x,y,z); if(c !== AIR && !PLANT[c]) return false; setBlock(x,y,z,FIRE); fireSet.add(x + z*Wd + y*WD); return true; }
+function igniteFace(h){
+  if(!FLAM) flamInit();
+  if(FLAM[h.b]) { if(putFire(h.px, h.py, h.pz)) return true; }
+  return SOLID[h.b] && putFire(h.px, h.py, h.pz);
+}
+function lavaIgnite(x,y,z){
+  if(!FLAM) flamInit();
+  for(const d of NB6){ const nx = x+d[0], ny = y+d[1], nz = z+d[2], b = getB(nx,ny,nz); if(FLAM[b] && Math.random() < .5){ setBlock(nx,ny,nz,FIRE); fireSet.add(nx + nz*Wd + ny*WD); } else if(b === AIR && d[1] >= 0 && Math.random() < .25){ for(const e of NB6) if(FLAM[getB(nx+e[0], ny+e[1], nz+e[2])]){ putFire(nx,ny,nz); break; } } }
+}
+function updateFire(dt){
+  fireAcc += dt; if(fireAcc < .5) return; fireAcc = 0;
+  if(!FLAM) flamInit();
+  // player aag me
+  { const px = Math.floor(pos.x), pz = Math.floor(pos.z), py = Math.floor(pos.y + .2);
+    if(getB(px,py,pz) === FIRE || getB(px,py+1,pz) === FIRE){ if(!(fxs.fire > 0) && !creative) damage(1, 'Aag me jal gaye!'); } }
+  // lava ke paas ki cheezein sulagti hain
+  for(let k=0; k<24; k++){ const x = Math.floor(pos.x + (Math.random()-.5)*28), z = Math.floor(pos.z + (Math.random()-.5)*28), y = Math.floor(pos.y + (Math.random()-.5)*14); if(getB(x,y,z) === LAVA && Math.random() < .5) lavaIgnite(x,y,z); }
+  let n = 0;
+  for(const i of Array.from(fireSet)){
+    if(++n > 70) break;
+    if(W[i] !== FIRE){ fireSet.delete(i); continue; }
+    const y = (i / WD) | 0, r = i - y*WD, z = (r / Wd) | 0, x = r - z*Wd;
+    if(Math.abs(x - pos.x) > 48 || Math.abs(z - pos.z) > 48) continue;
+    const below = getB(x,y-1,z); let fl = 0;
+    for(const d of NB6) if(FLAM[getB(x+d[0], y+d[1], z+d[2])]) fl++;
+    if(below !== NETHERRACK){
+      if((!SOLID[below] && !fl) || Math.random() < (fl ? .05 : .2)){ setBlock(x,y,z,AIR); fireSet.delete(i); continue; }
+    }
+    for(const d of NB6){ const nx = x+d[0], ny = y+d[1], nz = z+d[2]; if(FLAM[getB(nx,ny,nz)] && Math.random() < .22){ setBlock(nx,ny,nz,FIRE); fireSet.add(nx + nz*Wd + ny*WD); } }
+    for(const d of NB6){ if(Math.random() > .1) continue; const nx = x+d[0], ny = y+d[1], nz = z+d[2]; if(getB(nx,ny,nz) !== AIR) continue; for(const e of NB6) if(FLAM[getB(nx+e[0], ny+e[1], nz+e[2])]){ putFire(nx,ny,nz); break; } }
+    if(Math.hypot(x - pos.x, z - pos.z) < 10 && Math.random() < .3) sfx('step', 180 + Math.random()*120, .1);
+  }
+}
+// ---- v30: Steve player model ----
+let viewMode = 0, pmPh = 0, pmAmp = 0;
+const skinTex = (() => {
+  const c = document.createElement('canvas'); c.width = 64; c.height = 32; const g = c.getContext('2d');
+  const R = (x,y,w,h,col) => { g.fillStyle = col; g.fillRect(x,y,w,h); };
+  const SK = '#c58f66', HR = '#3a2412', SH = '#14a3a6', PN = '#3b3f9c', SO = '#66666b';
+  R(8,0,8,8,HR); R(16,0,8,8,SK); R(0,8,8,8,SK); R(8,8,8,8,SK); R(16,8,8,8,SK); R(24,8,8,8,HR);
+  R(0,8,8,3,HR); R(8,8,8,2,HR); R(16,8,8,3,HR); R(8,10,1,2,HR); R(15,10,1,2,HR);
+  R(9,12,2,1,'#2a1a0e'); R(13,12,2,1,'#2a1a0e'); R(9,13,1,1,'#ffffff'); R(10,13,1,1,'#3a4fd0'); R(13,13,1,1,'#3a4fd0'); R(14,13,1,1,'#ffffff');
+  R(11,14,2,1,'#a8714f'); R(11,15,2,1,'#7a3f30');
+  R(16,16,16,16,SH); R(20,16,8,4,SH); R(28,16,8,4,'#0e8386'); R(16,20,4,12,SH); R(20,20,8,12,SH); R(28,20,4,12,SH); R(32,20,8,12,SH);
+  R(40,16,16,16,SK); R(44,16,4,4,SH); R(48,16,4,4,SK); for(const ux of [40,44,48,52]) R(ux,20,4,4,SH);
+  R(0,16,16,16,PN); R(4,16,4,4,PN); R(8,16,4,4,SO); for(const ux of [0,4,8,12]) R(ux,30,4,2,SO);
+  const im = g.getImageData(0,0,64,32), d = im.data;
+  for(let i=0; i<d.length; i+=4){ const k = (((i*2654435761) >>> 7) % 13) - 6; d[i] = Math.max(0, Math.min(255, d[i] + k)); d[i+1] = Math.max(0, Math.min(255, d[i+1] + k)); d[i+2] = Math.max(0, Math.min(255, d[i+2] + k)); }
+  g.putImageData(im, 0, 0);
+  const t = new THREE.CanvasTexture(c); t.magFilter = THREE.NearestFilter; t.minFilter = THREE.NearestFilter; return t;
+})();
+const skinMat = new THREE.MeshBasicMaterial({map:skinTex});
+function pmBox(w,h,d,u,v,P){
+  const geo = new THREE.BoxGeometry(w*P, h*P, d*P), uv = geo.attributes.uv;
+  const rects = [[u, v+d, d, h], [u+d+w, v+d, d, h], [u+d, v, w, d], [u+d+w, v, w, d], [u+2*d+w, v+d, w, h], [u+d, v+d, w, h]];   // px, nx, py, ny, pz(back), nz(front)
+  const order = [0, 1, 2, 3, 4, 5];
+  for(let f=0; f<6; f++){
+    const r = rects[order[f]], u0 = r[0]/64, u1 = (r[0]+r[2])/64, v0 = 1 - r[1]/32, v1 = 1 - (r[1]+r[3])/32;
+    uv.setXY(f*4, u0, v0); uv.setXY(f*4+1, u1, v0); uv.setXY(f*4+2, u0, v1); uv.setXY(f*4+3, u1, v1);
+  }
+  uv.needsUpdate = true; return geo;
+}
+const PMP = .05625, pm = new THREE.Group();
+function pmPart(w,h,d,u,v,px,py,pz,gy){ const geo = pmBox(w,h,d,u,v,PMP); geo.translate(0, gy, 0); const m = new THREE.Mesh(geo, skinMat); m.position.set(px,py,pz); pm.add(m); return m; }
+const pmHead = pmPart(8,8,8,0,0, 0, 12*PMP*2, 0, 4*PMP), pmBody = pmPart(8,12,4,16,16, 0, 12*PMP + 6*PMP, 0, 0), pmArmR = pmPart(4,12,4,40,16, 6*PMP, 24*PMP, 0, -6*PMP), pmArmL = pmPart(4,12,4,40,16, -6*PMP, 24*PMP, 0, -6*PMP), pmLegR = pmPart(4,12,4,0,16, 2*PMP, 12*PMP, 0, -6*PMP), pmLegL = pmPart(4,12,4,0,16, -2*PMP, 12*PMP, 0, -6*PMP);
+pm.visible = false; scene.add(pm);
+// pehle-vyakti (first person) haath
+const fpArmGeo = pmBox(4,12,4,40,16,.06); fpArmGeo.rotateX(Math.PI/2); fpArmGeo.translate(0, 0, -.36);
+const fpArm = new THREE.Mesh(fpArmGeo, new THREE.MeshBasicMaterial({map:skinTex, depthTest:false, fog:false}));
+fpArm.renderOrder = 49; fpArm.frustumCulled = false; fpArm.position.set(.4, -.44, -.16); fpArm.rotation.set(.3, .2, -.08); camera.add(fpArm);
+function updatePlayerModel(dt, moving, sp){
+  fpArm.visible = viewMode === 0 && cfg.hand !== false && !riding;
+  pm.visible = viewMode !== 0;
+  if(viewMode === 0){
+    const k = swing > 0 ? Math.sin((1 - swing)*Math.PI) : 0;
+    fpArm.rotation.x = .3 - k*.9 + (hot[sel] ? 0 : -.1); fpArm.position.y = -.44 + (moving && onGround ? Math.sin(bobT)*.01 : 0) - k*.04;
+    return;
+  }
+  pm.position.set(pos.x, pos.y, pos.z); pm.rotation.y = yaw;
+  pmPh += dt*9*sp/4.5*(moving ? 1 : 0); pmAmp += ((moving ? 1 : 0) - pmAmp)*Math.min(1, dt*10);
+  const a = Math.sin(pmPh)*.85*pmAmp, k = swing > 0 ? Math.sin((1 - swing)*Math.PI) : 0;
+  pmLegR.rotation.x = a; pmLegL.rotation.x = -a;
+  pmArmL.rotation.x = a*.9; pmArmR.rotation.x = -a*.9 - k*1.3 - (hot[sel] ? .35 : 0);
+  pmHead.rotation.x = Math.max(-1.2, Math.min(1.2, pitch));
+  skinMat.color.copy(handMat.color);
+}
+function thirdCam(eyeY, bob){
+  const cp = Math.cos(pitch), dx = -cp*Math.sin(yaw), dy = Math.sin(pitch), dz = -cp*Math.cos(yaw), sg = viewMode === 1 ? -1 : 1, ex = pos.x, ez = pos.z;
+  let D = 3.8;
+  for(let t = .4; t <= 3.8; t += .2){ const bx = ex + sg*dx*t, by = eyeY + sg*dy*t, bz = ez + sg*dz*t; if(SOLID[getB(Math.floor(bx), Math.floor(by), Math.floor(bz))]){ D = Math.max(.5, t - .35); break; } }
+  camera.position.set(ex + sg*dx*D, eyeY + sg*dy*D, ez + sg*dz*D);
+  if(viewMode === 1){ camera.rotation.y = yaw; camera.rotation.x = pitch; } else { camera.rotation.y = yaw + Math.PI; camera.rotation.x = -pitch; }
+}
 let handMesh = null, handId = -1, swing = 0;
 function refreshHeld(){
   if(handMesh){ camera.remove(handMesh); handMesh.geometry.dispose(); handMesh = null; }
@@ -5127,9 +5247,9 @@ function refreshHeld(){
   geo.setIndex(buf.i);
   handMesh = new THREE.Mesh(geo, handMat);
   handMesh.renderOrder = 50; handMesh.frustumCulled = false;
-  const bx0 = cube ? .44 : .36, by0 = cube ? -.4 : -.27, bz0 = -.78, s = cube ? .3 : .34;
+  const bx0 = cube ? .44 : .34, by0 = cube ? -.4 : -.2, bz0 = -.8, s = cube ? .3 : .3;
   handMesh.scale.set(s, s, s);
-  handMesh.userData = {bx:bx0, by:by0, bz:bz0, rx:cube ? .25 : .15, ry:cube ? -.6 : -.75, rz:cube ? 0 : -.12};
+  handMesh.userData = {bx:bx0, by:by0, bz:bz0, rx:cube ? .25 : -.1, ry:cube ? -.6 : -.4, rz:cube ? 0 : -.15};
   handMesh.rotation.set(handMesh.userData.rx, handMesh.userData.ry, handMesh.userData.rz);
   camera.add(handMesh);
 }
@@ -5805,19 +5925,21 @@ function loop(now){
   const bob = ((cfg.bob && moving && onGround) ? Math.sin(bobT) * .035 : 0) + (inWater ? Math.sin(time*2.2) * .025 : 0);
   fovT += (((sprint && moving && cfg.sprintFov !== false) ? 1 : 0) - fovT)*Math.min(1, dt*8);
   { const wf = cfg.fov*(1 + .1*fovT)*(hot[sel] === NI.spyglass ? .3 : 1); if(Math.abs(camera.fov - wf) > .05){ camera.fov = wf; camera.updateProjectionMatrix(); } }
-  camera.position.set(pos.x, pos.y + 1.6 + bob, pos.z);
-  camera.rotation.y = yaw; camera.rotation.x = pitch;
+  if(viewMode === 0){ camera.position.set(pos.x, pos.y + 1.6 + bob, pos.z); camera.rotation.y = yaw; camera.rotation.x = pitch; }
+  else thirdCam(pos.y + 1.6 + bob, bob);
   shakeT = Math.max(0, shakeT - dt);
   camera.rotation.z = (headWater ? Math.sin(time*1.6) * .015 : 0) + (cfg.hurtShake !== false ? Math.sin(time*55) * .06 * (shakeT/.4) : 0);
   if(hot[sel] !== handId) refreshHeld();
   swing = Math.max(0, swing - dt*4.5);
   if(handMesh){
-    handMesh.visible = cfg.hand !== false;
+    handMesh.visible = cfg.hand !== false && viewMode === 0;
     const u = handMesh.userData, hb = (moving && onGround) ? Math.sin(bobT) * .012 : 0;
     handMesh.position.set(u.bx + hb*.7, u.by + Math.abs(hb) - swing*.1, u.bz - swing*.12);
     handMesh.rotation.x = u.rx - swing*1.0;
   }
 
+  updatePlayerModel(dt, moving, sp);
+  updateFire(dt);
   updateAnimals(dt);
   updateFish(dt);
   updateMining(dt); updateDrops(dt); updateWeather(dt, headWater || dim !== 0); updateSkulls(dt); updateCrops(dt); updateGolemSpawner(dt); updateHostileSpawner(dt); updateArrows(dt); updateFurnaces(dt); updateRsTimers(dt); updateSpawners(dt); updatePearls(dt); updateParrows(dt);
@@ -5838,7 +5960,7 @@ function loop(now){
   tickRod(dt); lavaAcc += dt; if(lavaAcc >= .9){ lavaAcc = 0; tickLava(); }
   streamUpdate();
   wtex.offset.y = 1 - ((((time*8) | 0) % WF) + 1)/WF;
-  { const lf = Math.floor(time*3) % 48; if(lf !== lavaFrame){ lavaFrame = lf; lavaTile(lf/3); tex.needsUpdate = true; } }
+  { const lf = Math.floor(time*6) % 96; if(lf !== lavaFrame){ lavaFrame = lf; lavaTile(lf/6); fireTile(lf/6); tex.needsUpdate = true; } }
   respT += dt;
   if(respT > 2){ respT = 0; if(wildN() < 14) for(let k=0; k<8 && !trySpawnNear(18, 50); k++); }
 
@@ -6152,7 +6274,19 @@ onTap('bCreate', () => {
   const wc = {id, name, seed, mode:newMode, diff:newDiff, peaceful:newDiff === 0};
   touchIdx(wc); startWorld(wc, null);
 });
-$('pauseBtn').addEventListener('touchstart', e => { e.preventDefault(); e.stopPropagation(); if(!ready) return; paused = true; saveGame(); showScr('pause'); }, {passive:false});
+$('pauseBtn').addEventListener('touchstart', e => { e.preventDefault(); e.stopPropagation(); if(!ready) return; paused = true; saveGame(); modeLabel(); showScr('pause'); }, {passive:false});
+const camNames = ['Pehla-vyakti (First person)', 'Peeche se (Third person)', 'Saamne se (Front)'];
+$('camBtn').addEventListener('touchstart', e => { e.preventDefault(); e.stopPropagation(); if(!ready) return; viewMode = (viewMode + 1) % 3; flash('Camera: ' + camNames[viewMode]); }, {passive:false});
+$('camBtn').addEventListener('click', e => { if(!ready) return; viewMode = (viewMode + 1) % 3; flash('Camera: ' + camNames[viewMode]); });
+function modeLabel(){ $('bMode').textContent = 'Game Mode: ' + (hardcore ? 'Hardcore (badal nahi sakte)' : creative ? 'Creative' : 'Survival') + (hardcore ? '' : '  (tap = badlo)'); }
+onTap('bMode', () => {
+  if(hardcore){ flash('Hardcore me mode nahi badal sakte'); return; }
+  creative = !creative; if(worldCfg) worldCfg.mode = creative ? 'creative' : 'survival';
+  if(!creative) setFlying(false);
+  try { const a = readIdx(), e = a.find(x => x.id === (worldCfg && worldCfg.id)); if(e){ e.mode = creative ? 'creative' : 'survival'; writeIdx(a); } } catch(err){}
+  health = 10; updateBar(); updateHud(); renderXp(); modeLabel();
+  flash(creative ? 'Creative mode: Udo button se ud sakte ho' : 'Survival mode: ab damage aur bhookh hai');
+});
 onTap('bResume', () => { paused = false; hideScr(); last = performance.now(); });
 onTap('bPSet', () => openSettings('pause'));
 onTap('bQuit', () => { saveGame(); location.reload(); });
