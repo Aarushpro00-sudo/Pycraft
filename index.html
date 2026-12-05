@@ -2890,6 +2890,7 @@ function hitAnimal(maxD){
 function hurtAnimal(a, dmg){
   const K = KINDS[a.kind];
   a.hp -= (dmg || 1);
+  if(vy < -1 && !onGround && !inWater && dmg !== 5) snd('crit', 1);
   { const hn = NAMES[hot[sel]] || ''; snd(/Sword/.test(hn) ? 'sword_hit' : /Axe/.test(hn) ? 'axe' : 'hit', .9); mobSnd(a.kind, a.hp <= 0 ? 'die' : 'hurt', .9); }
   const dx = a.x - pos.x, dz = a.z - pos.z, L = Math.hypot(dx,dz) || 1;
   if(K.boss){ a.kx = a.kz = 0; } else { a.kx = dx/L*5; a.kz = dz/L*5; a.vy = 4; a.ground = false; }
@@ -3896,7 +3897,7 @@ function wear(id){
   if(creative || !id || inv[id] <= 0) return;
   const mx = durOf(id); if(!mx) return;
   wearT[id] = (wearT[id] || 0) + 1;
-  if(wearT[id] >= mx){ wearT[id] = 0; inv[id]--; sfx('break', 400, .4); flash(NAMES[id] + ' toot gaya!'); updateBar(); }
+  if(wearT[id] >= mx){ wearT[id] = 0; inv[id]--; snd('tool_break', 1); if(!SFILE.tool_break || !SFILE.tool_break.length) sfx('break', 400, .4); flash(NAMES[id] + ' toot gaya!'); updateBar(); }
 }
 const chests = new Map();
 const chestKey = (x,y,z) => (dim ? 'd' + dim + ':' : '') + (x + OX) + ',' + y + ',' + (z + OZ);
@@ -4567,7 +4568,11 @@ const SND = {
   generic_die: v => { _tone(220, .5, 'sawtooth', .2*v, 70, 0, ['lowpass', 700]); }
 };
 const SFILE = {}; let sfLoaded = false;
-const SMAN = {hurt:'damage.mp3', eat:'eating.mp3', click:'click.mp3', villager_idle:'villager.mp3', villager_yes:'villager.mp3', villager_hurt:'villager.mp3', villager_die:'villager.mp3'};
+const SMAN = {hurt:'damage.mp3', eat:'eating.mp3', click:'click.mp3', villager_idle:'villager.mp3', villager_yes:'villager.mp3', villager_hurt:'villager.mp3', villager_die:'villager.mp3',
+  xp:'XP.mp3', levelup:'level_up.mp3', explode:'Explosion.mp3', drink:'drinking.mp3', splash:'water_splash.mp3', door_open:'Doors.mp3', door_close:'Doors.mp3',
+  hit:'Hit.mp3', sword_hit:'Hit.mp3', axe:'Hit.mp3', crit:'Critical_Hit.mp3', tool_break:'Tool_break.mp3',
+  zombie_idle:'zombie.mp3', zombie_hurt:'zombie.mp3', zombie_die:'zombie.mp3', enderman_idle:'Enderman.mp3',
+  step_grass:'Grass_walking.mp3', step_dirt:'Grass_walking.mp3', break_glass:'Glass_break.mp3'};
 function loadSoundFiles(){
   if(sfLoaded) return; sfLoaded = true;
   const c = acx();
@@ -5827,6 +5832,7 @@ function equipArmor(id){
   flash(NAMES[id] + ' pehna  (Defense ' + armorPts().toFixed(0) + ')');
 }
 function drinkPotion(id){
+  snd('drink', 1);
   if(!creative){ inv[id]--; inv[BOTTLE]++; }
   if(id === P_HEAL){ health = Math.min(10, health + 6); updateHud(); flash('Healing: jaan badhi!'); }
   else if(id === P_SPEED){ fxs.speed = 90; flash('Speed: 90 second'); }
@@ -6127,7 +6133,7 @@ function loop(now){
   streamCheck();
 
   const cx = Math.floor(pos.x), cz = Math.floor(pos.z);
-  inWater = getB(cx, Math.floor(pos.y + .6), cz) === WATER;
+  { const wasW = inWater; inWater = getB(cx, Math.floor(pos.y + .6), cz) === WATER; if(inWater && !wasW) snd('splash', .9); }
   const inLava = getB(cx, Math.floor(pos.y + .3), cz) === LAVA || getB(cx, Math.floor(pos.y + 1.2), cz) === LAVA;
   if(inLava){
     inWater = true; lavaT += dt;
