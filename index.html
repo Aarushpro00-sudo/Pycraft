@@ -4577,7 +4577,7 @@ function loadSoundFiles(){
   if(sfLoaded) return; sfLoaded = true;
   const c = acx();
   const grab = (k, f) => { const get = u => fetch(u).then(r => { if(!r.ok) throw 0; return r.arrayBuffer(); });
-    get('sounds/' + f).catch(() => get(f)).then(bf => c.decodeAudioData(bf)).then(buf => SFILE[k].push(buf)).catch(() => {}); };
+    const f2 = f.replace(/_/g, ' '); get('sounds/' + f).catch(() => get(f)).catch(() => get(f2)).catch(() => get('sounds/' + f2)).then(bf => c.decodeAudioData(bf)).then(buf => SFILE[k].push(buf)).catch(() => {}); };
   const load = m => { for(const k in m){ if(!SFILE[k]) SFILE[k] = []; [].concat(m[k]).forEach(f => grab(k, f)); } };
   try{
     load(SMAN);
