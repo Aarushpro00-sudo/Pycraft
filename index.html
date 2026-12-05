@@ -789,6 +789,15 @@ tileFill(37, (x,y) => {
   const tilesT = (r,gg,b) => (x,y) => { const m = (x & 7) === 0 || (y & 7) === 0, n = nz(8), k = m ? .68 : (((x & 7) === 1 || (y & 7) === 1) ? 1.1 : 1); return [cl(r*k+n), cl(gg*k+n), cl(b*k+n)]; };
   const polT = (r,gg,b) => (x,y) => { const k = (x === 0 || y === 0) ? 1.12 : (x === 15 || y === 15) ? .8 : 1, n = nz(5); return [cl(r*k+n), cl(gg*k+n), cl(b*k+n)]; };
   mkT('cdeepslate', speck(72,72,78,[48,48,54],[98,98,104],.2,41)); mkT('pdeepslate', polT(74,74,80)); mkT('dsbricks', brickT(68,68,74,.66)); mkT('dstiles', tilesT(62,62,68));
+  mkT('pandesite', polT(134,134,138)); mkT('pdiorite', polT(196,194,192)); mkT('pgranite', polT(156,104,88));
+  mkT('basalt_top', (x,y) => { const n = nz(6), r = ((x*3 + y*5) % 7 === 0) ? 14 : 0; return [cl(66+n+r), cl(66+n+r), cl(72+n+r)]; });
+  mkT('basalt_side', (x,y) => { const n = nz(6), c = (x % 4 === 1) ? -16 : (x % 4 === 3 ? 10 : 0); return [cl(60+n+c), cl(60+n+c), cl(66+n+c)]; });
+  mkT('pbasalt_top', polT(74,74,80)); mkT('pbasalt_side', (x,y) => { const n = nz(4), c = (y === 0 || y === 15) ? 12 : (x % 8 === 0 ? -10 : 0); return [cl(86+n+c), cl(86+n+c), cl(92+n+c)]; });
+  mkT('rawiron', speck(196,150,120,[150,110,84],[226,190,156],.3,61)); mkT('rawgold', speck(226,182,50,[176,130,30],[250,224,110],.3,62)); mkT('rawcopper', speck(186,108,70,[120,160,110],[226,150,100],.3,63));
+  mkT('moss', (x,y) => { const n = nz(10), q = hs(x,y,64); return q < .2 ? [cl(70+n), cl(110+n), cl(36+n)] : q > .85 ? [cl(120+n), cl(160+n), cl(60+n)] : [cl(92+n), cl(130+n), cl(44+n)]; });
+  mkT('soulsoil', speck(80,62,50,[56,42,34],[108,86,70],.25,65)); mkT('rednb', brickT(110,22,26,.55));
+  mkT('bamboo_top', (x,y) => { const e = (x < 2 || x > 13 || y < 2 || y > 13), n = nz(6); return e ? [cl(140+n), cl(160+n), cl(52+n)] : [cl(204+n), cl(184+n), cl(84+n)]; });
+  mkT('bamboo_side', (x,y) => { const n = nz(6), b = (y % 8 === 0) ? -26 : 0, e = (x === 0 || x === 15) ? -20 : 0; return [cl(132+n+b+e), cl(164+n+b+e), cl(52+n+b+e)]; });
   mkT('blackstone', speck(44,40,48,[26,24,30],[66,62,70],.2,42)); mkT('pblackstone', polT(52,48,56)); mkT('bsbricks', brickT(48,44,52,.62));
   mkT('tuff', speck(110,112,100,[86,88,78],[132,134,122],.22,43)); mkT('calcite', speck(226,226,220,[200,200,194],[244,244,240],.14,44)); mkT('amethyst', (x,y) => { const q = hs(x,y,45), c = ((x + y) % 5 === 0) ? 24 : 0; return [cl(132 + c + nz(10) + (q < .1 ? 40 : 0)), cl(92 + c + nz(8) + (q < .1 ? 30 : 0)), cl(196 + nz(10) + (q < .1 ? 30 : 0))]; });
   mkT('purpur', (x,y) => { const e = (x === 0 || y === 0) ? 1.1 : (x === 15 || y === 15) ? .85 : 1, n = nz(6); return [cl(168*e+n), cl(120*e+n), cl(168*e+n)]; });
@@ -1566,7 +1575,7 @@ function villageAt(rx, rz){
       slots.sort((a, b) => Math.hypot(a[0], a[1]) - Math.hypot(b[0], b[1]));
       slots.forEach((s, i) => {
         const keep = i < 6 || R() < .6, X = vx + s[0], Z = vz + s[1];
-        if(keep && ok(X, Z)) v.houses.push({x:X, z:Z, gy:cH, ddx:s[2], ddz:s[3], hw:s[4], hd:s[5], prof:(hash(X, Z)*(PROFS.length - 1)) | 0});
+        if(keep && ok(X, Z)) v.houses.push({x:X, z:Z, gy:cH, ddx:s[2], ddz:s[3], hw:s[4], hd:s[5], prof:(hash(X, Z)*JOBLESS) | 0});
       });
       [[-32,-24],[32,-24],[-32,24],[32,24]].forEach((s, i) => {
         if((i === 0 || R() < .75) && ok(vx + s[0], vz + s[1])) v.farms.push({x:vx + s[0], z:vz + s[1], gy:cH});
@@ -1646,6 +1655,7 @@ function stampVillage(v, x0, z0, X0, Z0){
     if(inCh(vx, vz)){
       let gn = 0; for(const a of animals) if(a.kind === 'golem') gn++;
       if(gn < 6){
+        spawnMob('villager', x0 + vx - X0 + 1.5, gyv + 1.02, z0 + vz - Z0 + 2.5, {prof:SIPAHI}); spawnMob('villager', x0 + vx - X0 - 1.5, gyv + 1.02, z0 + vz - Z0 - 2.5, {prof:SIPAHI});
         spawnMob('golem', x0 + vx - X0 + 3.5, gyv + 1.02, z0 + vz - Z0 + .5);
         spawnMob('golem', x0 + vx - X0 - 3.5, gyv + 1.02, z0 + vz - Z0 - .5);
       }
@@ -1736,7 +1746,7 @@ function stampVillage(v, x0, z0, X0, Z0){
     }
     if(inCh(hx, hz)){
       spawnMob('villager', x0 + hx - X0 + .5, gy + 1.02, z0 + hz - Z0 + .5, {prof:hs.prof});
-      if(hash(hx + 9, hz + 4) < .4) spawnMob('villager', x0 + hx - X0 + .5 + (ddz !== 0 ? 1 : 0), gy + 1.02, z0 + hz - Z0 + .5 + (ddx !== 0 ? 1 : 0), {prof:hash(hx + 2, hz + 8) < .5 ? JOBLESS : (hs.prof + 1) % (PROFS.length - 1)});
+      if(hash(hx + 9, hz + 4) < .4) spawnMob('villager', x0 + hx - X0 + .5 + (ddz !== 0 ? 1 : 0), gy + 1.02, z0 + hz - Z0 + .5 + (ddx !== 0 ? 1 : 0), {prof:hash(hx + 2, hz + 8) < .5 ? JOBLESS : (hs.prof + 1) % JOBLESS});
     }
   }
   // kheti: pani ki naali, fasal, putla
@@ -2027,7 +2037,7 @@ function genChunk(cx, cz){
       }
     }
   };
-  vein(NBK.tuff, 3, 5, 85, 14); vein(NBK.calcite, 1.5, 10, 80, 9); vein(NBK.amethyst, .5, 8, 45, 4); vein(NBK.andesite, 5, 25, 150, 10); vein(NBK.diorite, 4, 25, 150, 10); vein(NBK.granite, 4, 25, 150, 10); vein(NBK.clay, 3, 70, 130, 7);
+  vein(NBK.tuff, 3, 5, 85, 14); vein(NBK.basalt, 2, 5, 40, 12); vein(NBK.rawiron, .4, 5, 50, 4); vein(NBK.moss, 1, 40, 75, 6); vein(NBK.calcite, 1.5, 10, 80, 9); vein(NBK.amethyst, .5, 8, 45, 4); vein(NBK.andesite, 5, 25, 150, 10); vein(NBK.diorite, 4, 25, 150, 10); vein(NBK.granite, 4, 25, 150, 10); vein(NBK.clay, 3, 70, 130, 7);
   vein(COAL, 16, 60, 190, 7); vein(IRON, 9, 20, 160, 5); vein(GOLD, 2.2, 5, 80, 4); vein(DIAMOND, 1.1, 2, 50, 3); vein(GRAVEL, 3, 10, 150, 9); vein(OBSIDIAN, .8, 4, 45, 3); vein(LAPISORE, 1.3, 15, 95, 4); vein(REDORE, 3, 5, 65, 5); vein(EMERALDORE, .5, 70, 150, 1); vein(COPPERORE, 6, 40, 135, 6);
   // ped aur paudhe: aas-paas ke ped is chunk mein jitna hissa aata hai utna daalte hain
   const inC = (x,z) => x >= x0 && x < x0+CS && z >= z0 && z < z0+CS;
@@ -2633,6 +2643,8 @@ PROFS.push(
 PROFS[5].trades.push([{[GOLDINGOT]:1}, {[NETHWART]:3}]);
 PROFS.push({name:'Berozgaar', robe:0x8d7b61, trades:[]});
 const JOBLESS = PROFS.length - 1;
+PROFS.push({name:'Sipahi', robe:0x5a5c66, trades:[[{[IRONINGOT]:4}, {[EMERALD]:1}], [{[EMERALD]:1}, {[BREAD]:5}], [{[EMERALD]:2}, {[GOLDINGOT]:2}]]});
+const SIPAHI = PROFS.length - 1;
 const mobTexMats = {};
 function mobMat(key, canvas){
   if(!mobTexMats[key]){ const t = new THREE.CanvasTexture(canvas); t.magFilter = t.minFilter = THREE.NearestFilter; t.generateMipmaps = false; const m = new THREE.MeshBasicMaterial({map:t}); mobTexMats[key] = m; animalMats['tex_' + key] = {m, r:1, g:1, b:1}; }
@@ -2669,6 +2681,10 @@ function makeVillager(prof){
   T(8,18,6,0,42, 0,15,0, 0, 1.07);
   T(8,4,4,0,34, 0,19,-5);
   for(const sx of [-1,1]){ const g2 = pmBox(4,12,4,0,18,K,64,80); g2.translate(0, -6*K, 0); const m = new THREE.Mesh(g2, mat); m.position.set(sx*2*K, 12*K, 0); grp.add(m); legs.push(m); }
+  if(idx === SIPAHI){
+    part(grp,.54,.12,.54,0xc4c8d0, 0,34*K - .02,0); part(grp,.54,.05,.12,0x9a9ea6, 0,34*K - .12,-.26); part(grp,.1,.12,.12,0xaa2222, 0,34*K + .08,0);
+    part(grp,.5,.6,.1,0xb8bcc4, 0,18*K,-.2*K*5); part(grp,.06,.62,.06,0xe0e4ea, .3,.8,-.28); part(grp,.18,.05,.06,0x6a4a2a, .3,.5,-.28);
+  }
   if(!idx){ part(grp,.74,.05,.74,0xdcc060, 0,34*K + .02,0); part(grp,.4,.1,.4,0xdcc060, 0,34*K + .08,0); part(grp,.4,.03,.4,0x8a5a2a, 0,34*K + .04,0); }
   return {grp, legs};
 }
@@ -2788,10 +2804,10 @@ function updateAnimals(dt){
     if(K.fly){ a.grp.visible = true; flyAI(a, K, dt); continue; }
     let spd = 0;
     if(K.hostile){ spd = hostileAI(a, K, dt, dx, dz, d2); }
-    else if(a.kind === 'golem' && !(a.angry > 0) && (a.tg = findHostile(a, 10))){
+    else if((a.kind === 'golem' || (a.kind === 'villager' && a.prof === SIPAHI)) && !(a.angry > 0 && !creative) && (a.tg = findHostile(a, 10))){
       const tx = a.tg.x - a.x, tz = a.tg.z - a.z;
       a.heading = Math.atan2(-tx, -tz); a.moving = true; a.cd -= dt; spd = K.speed*2;
-      if(tx*tx + tz*tz < 5 && a.cd <= 0){ a.cd = 1.2; hurtAnimal(a.tg, 5); }
+      if(tx*tx + tz*tz < 5 && a.cd <= 0){ a.cd = 1.2; hurtAnimal(a.tg, a.kind === 'golem' ? 5 : 5); }
     }
     else if(a.tame){
       const tg = findHostile(a, 12);
@@ -2805,7 +2821,7 @@ function updateAnimals(dt){
         if(d2 > 400 && spawnMob){ a.x = pos.x + 1.5; a.z = pos.z + 1.5; a.y = pos.y + 1; a.vy = 0; }
       } else { spd = 0; a.moving = false; }
     }
-    else if(a.angry > 0){
+    else if(a.angry > 0 && !creative){
       a.angry -= dt; a.cd -= dt;
       a.heading = Math.atan2(dx, dz); a.moving = true;
       spd = d2 < 2.4 ? 0 : K.speed * 2.4;
@@ -2878,7 +2894,7 @@ function hurtAnimal(a, dmg){
   const dx = a.x - pos.x, dz = a.z - pos.z, L = Math.hypot(dx,dz) || 1;
   if(K.boss){ a.kx = a.kz = 0; } else { a.kx = dx/L*5; a.kz = dz/L*5; a.vy = 4; a.ground = false; }
   a.heading = Math.atan2(-dx, -dz); a.fleeT = 2;
-  if(a.kind === 'golem' && dmg !== 5){ a.angry = 25; a.fleeT = 0; }
+  if(a.kind === 'golem' && dmg !== 5 && !creative){ a.angry = 25; a.fleeT = 0; }
   if(K.hostile) a.fleeT = 0;
   if(K.ender){ a.prov = true; if(a.hp > 0) teleportMob(a); }
   spawnParticles(a.x - .5, a.y + K.h/2 - .5, a.z - .5, 0xaa2222);
@@ -3432,6 +3448,15 @@ const PU = nid; nid += 4;
 const PH0 = nid; nid += 12;
 for(let k=0; k<4; k++){ const id = PU + k; NAMES[id] = k < 2 ? 'Piston' : 'Sticky Piston'; FACE_TILES[id] = [181,181,181]; PART[id] = 4; TRANSP[id] = 1; LOP[id] = 4; BLOCK_COLOR[id] = 0x7d7d80; NEWH.push([id, 1.5, BLOCK_CLS_OF(STONE)]); }
 for(let k=0; k<12; k++){ const id = PH0 + k; NAMES[id] = 'Piston Head'; FACE_TILES[id] = [11,11,11]; PART[id] = 10; TRANSP[id] = 1; LOP[id] = 4; BLOCK_COLOR[id] = 0xa0703a; NEWH.push([id, 1.5, BLOCK_CLS_OF(STONE)]); }
+// ---- v32: naye blocks ----
+const NB32 = [
+  ['pandesite','Polished Andesite','pandesite',2,0,0x8a8a8e], ['pdiorite','Polished Diorite','pdiorite',2,0,0xc4c2c0], ['pgranite','Polished Granite','pgranite',2,0,0x9c6858],
+  ['basalt','Basalt',['basalt_top','basalt_side'],1.5,0,0x424248], ['pbasalt','Polished Basalt',['pbasalt_top','pbasalt_side'],1.5,0,0x565660],
+  ['rawiron','Raw Iron Block','rawiron',3,0,0xc49a78], ['rawgold','Raw Gold Block','rawgold',3,0,0xe2b632], ['rawcopper','Raw Copper Block','rawcopper',3,0,0xb86c46],
+  ['moss','Moss Block','moss',.1,undefined,0x5c8228], ['soulsoil','Soul Soil','soulsoil',.5,2,0x50403a], ['rednb','Red Nether Bricks','rednb',2,0,0x6e161a],
+  ['bamboob','Bamboo Block',['bamboo_top','bamboo_side'],1.5,1,0x98a838]
+];
+for(const [k, nm, tl, hd, cl2, col] of NB32) defB(k, nm, Array.isArray(tl) ? [NT[tl[0]], NT[tl[0]], NT[tl[1]]] : T18(tl), hd, cl2, col);
 // ---- v26: tools/items ke naye pixel-art icons ----
 {
   const cl = v => Math.max(0, Math.min(255, v));
@@ -4166,6 +4191,10 @@ RECIPES.push(
   for(let pc=0; pc<4; pc++) mk(ARMX + 8 + pc, 1, {[105 + pc]:1, [NINGOT]:1});
   mk(NINGOT, 1, {[SCRAP]:4, [GOLDINGOT]:4});
   shaped(NBK.nethblock, 1, ['III','III','III'], {I:NINGOT}); mk(NINGOT, 9, {[NBK.nethblock]:1});
+  shaped(NBK.pandesite, 4, ['SS','SS'], {S:NBK.andesite}); shaped(NBK.pdiorite, 4, ['SS','SS'], {S:NBK.diorite}); shaped(NBK.pgranite, 4, ['SS','SS'], {S:NBK.granite});
+  shaped(NBK.pbasalt, 4, ['SS','SS'], {S:NBK.basalt}); shaped(NBK.rawiron, 1, ['III','III','III'], {I:IRONINGOT}); shaped(NBK.rawgold, 1, ['III','III','III'], {I:GOLDINGOT}); shaped(NBK.rawcopper, 1, ['III','III','III'], {I:COPPERINGOT});
+  mk(NBK.soulsoil, 2, {[SOULSAND]:1, [DIRT]:1}); shaped(NBK.rednb, 4, ['WB','BW'], {W:NETHWART, B:NETHBRICK}); shaped(NBK.bamboob, 1, ['SS','SS'], {S:NBK.bamboop});
+  mk(NBK.basalt, 2, {[COBBLE]:1, [COAL]:1}); mk(NBK.moss, 1, {[DIRT]:1, [WHEAT]:2});
   shaped(SHEARS, 1, ['.I','I.'], {I:IRONINGOT});
   shaped(BOW, 1, ['.SW','S.W','.SW'], {S:STICK, W:WHEAT});
   shaped(ARROW, 4, ['G','S'], {G:GRAVEL, S:STICK});
@@ -4434,7 +4463,7 @@ look.addEventListener('touchcancel', () => { lookId = null; });
 
 // ================= Sound + particles =================
 let ac = null, kbx = 0, kbz = 0;
-function acx(){ if(!ac) ac = new (window.AudioContext || window.webkitAudioContext)(); if(ac.state === 'suspended') ac.resume(); return ac; }
+function acx(){ if(!ac){ ac = new (window.AudioContext || window.webkitAudioContext)(); setTimeout(() => loadSoundFiles(), 0); } if(ac.state === 'suspended') ac.resume(); return ac; }
 let nzBuf = null;
 function _tone(f0, dur, type, vol, f1, delay, filt){
   const c = acx(), t = c.currentTime + (delay || 0), o = c.createOscillator(), g = c.createGain();
@@ -4486,16 +4515,27 @@ const SND = {
   click: v => { _noise(.025, 'highpass', 2500, 2500, .25*v); },
   splash: v => _noise(.4, 'bandpass', 1400, 900, .55*v, 0, 1),
   // ---- block materials (act: break/place/hit) ----
-  m_wood: (v, a) => { _tone(R_(150,190)*(a === 'hit' ? 1.15 : 1), .11, 'triangle', .5*v, 85); _noise(.08, 'lowpass', 650, 280, .3*v); },
-  m_stone: (v, a) => { _noise(.07, 'bandpass', R_(1500,2200), 900, .45*v, 0, 2); _tone(R_(200,260), .06, 'square', .06*v, 110); },
-  m_dirt: (v, a) => _noise(.11, 'lowpass', R_(400,550), 220, .55*v),
-  m_sand: (v, a) => { _noise(.13, 'bandpass', R_(1300,1900), 900, .4*v, 0, .7); },
-  m_gravel: (v, a) => { for(let i=0; i<3; i++) _noise(.05, 'bandpass', R_(1200,2400), 800, .3*v, i*.04, 1.2); },
-  m_glass: (v, a) => { _tone(R_(2200,2900), .16, 'sine', .14*v, 2000); _tone(R_(3200,3800), .12, 'sine', .08*v, 3000, .01); _noise(.06, 'highpass', 4500, 4500, .25*v); },
-  m_metal: (v, a) => { _tone(R_(780,950), .14, 'square', .08*v, 700); _tone(R_(1500,1900), .18, 'sine', .08*v, 1500); _noise(.04, 'highpass', 4000, 4000, .2*v); },
-  m_wool: (v, a) => _noise(.1, 'lowpass', 300, 180, .45*v),
-  m_leaf: (v, a) => _noise(.08, 'bandpass', R_(2600,3600), 2200, .3*v, 0, .8),
-  m_snow: (v, a) => _noise(.12, 'lowpass', 900, 500, .35*v),
+  m_wood: (v, a) => { const p = R_(.88,1.12)*(a === 'hit' ? 1.12 : 1), n = a === 'break' ? 2 : 1; for(let i=0; i<n; i++){ _tone(190*p, .09, 'triangle', .55*v, 95*p, i*.05); _tone(430*p, .05, 'square', .06*v, 260, i*.05, ['bandpass', 600, 2]); } _noise(.07, 'bandpass', 700*p, 320, .3*v, 0, 1.5); },
+  m_stone: (v, a) => { const p = R_(.85,1.15); _noise(.12, 'bandpass', 2000*p, 700, .5*v, 0, 1.6); _noise(.08, 'lowpass', 500*p, 200, .35*v); _tone(150*p, .07, 'sine', .15*v, 80); if(a === 'break') _noise(.06, 'highpass', 3000, 2000, .15*v, .03); },
+  m_dirt: (v, a) => { const p = R_(.85,1.15); _noise(.1, 'lowpass', 650*p, 220, .6*v); _noise(.06, 'bandpass', 1100*p, 700, .2*v, .02, .8); },
+  m_sand: (v, a) => { const p = R_(.9,1.1); _noise(.14, 'bandpass', 1900*p, 1000, .35*v, 0, .6); _noise(.1, 'highpass', 3200, 2200, .12*v, .02); },
+  m_gravel: (v, a) => { const p = R_(.9,1.1); for(let i=0; i<4; i++) _noise(.045, 'bandpass', R_(900,2200)*p, 700, .3*v, i*.035, 1.4); _noise(.1, 'lowpass', 500, 250, .25*v); },
+  m_glass: (v, a) => { if(a === 'break'){ for(let i=0; i<5; i++){ _tone(R_(2400,4200), .1, 'sine', .08*v, R_(1800,3000), i*.025); _noise(.03, 'highpass', 5000, 5000, .2*v, i*.025); } } else { _tone(R_(2300,2800), .09, 'sine', .12*v, 2100); _noise(.04, 'highpass', 4800, 4800, .15*v); } },
+  m_metal: (v, a) => { const p = R_(.92,1.08); _tone(820*p, .16, 'square', .07*v, 760*p); _tone(1580*p, .2, 'sine', .09*v, 1500*p); _tone(2430*p, .12, 'sine', .04*v, 2400*p); _noise(.03, 'highpass', 4000, 4000, .2*v); },
+  m_wool: (v, a) => { const p = R_(.9,1.1); _noise(.12, 'lowpass', 320*p, 170, .5*v); },
+  m_leaf: (v, a) => { const p = R_(.9,1.1); for(let i=0; i<2; i++) _noise(.07, 'bandpass', R_(2400,3600)*p, 2000, .26*v, i*.05, .8); },
+  m_snow: (v, a) => { const p = R_(.9,1.1); _noise(.12, 'lowpass', 1000*p, 450, .38*v); _noise(.08, 'bandpass', 2600, 1800, .1*v, .01); },
+  // ---- footsteps ----
+  s_wood: v => { _tone(R_(150,190), .06, 'triangle', .35*v, 90); _noise(.04, 'bandpass', 600, 300, .18*v, 0, 1.5); },
+  s_stone: v => { _noise(.06, 'bandpass', R_(1500,2300), 900, .3*v, 0, 1.5); _tone(R_(120,160), .05, 'sine', .1*v, 80); },
+  s_dirt: v => _noise(.07, 'lowpass', R_(450,650), 220, .4*v),
+  s_sand: v => _noise(.09, 'bandpass', R_(1500,2100), 1000, .25*v, 0, .6),
+  s_gravel: v => { for(let i=0; i<2; i++) _noise(.035, 'bandpass', R_(900,2000), 700, .22*v, i*.03, 1.4); },
+  s_glass: v => _tone(R_(1800,2400), .05, 'sine', .05*v, 1500),
+  s_metal: v => { _tone(R_(700,900), .08, 'square', .05*v, 650); _noise(.03, 'highpass', 3500, 3500, .1*v); },
+  s_wool: v => _noise(.07, 'lowpass', 280, 170, .3*v),
+  s_leaf: v => _noise(.06, 'bandpass', R_(2500,3500), 2000, .18*v, 0, .8),
+  s_snow: v => _noise(.09, 'lowpass', 900, 450, .26*v),
   // ---- mobs ----
   pig_idle: v => { _tone(R_(240,290), .13, 'square', .13*v, 170, 0, ['lowpass', 1200]); _tone(R_(230,270), .12, 'square', .1*v, 160, .17, ['lowpass', 1100]); },
   cow_idle: v => { _tone(135, .7, 'sawtooth', .2*v, 90, 0, ['lowpass', 520]); _tone(137, .7, 'sawtooth', .15*v, 94, 0, ['lowpass', 480]); },
@@ -4526,8 +4566,27 @@ const SND = {
   generic_hurt: v => { _tone(260, .15, 'sawtooth', .22*v, 130, 0, ['lowpass', 900]); _noise(.06, 'lowpass', 900, 400, .25*v); },
   generic_die: v => { _tone(220, .5, 'sawtooth', .2*v, 70, 0, ['lowpass', 700]); }
 };
+const SFILE = {}; let sfLoaded = false;
+const SMAN = {hurt:'damage.mp3', eat:'eating.mp3', click:'click.mp3', villager_idle:'villager.mp3', villager_yes:'villager.mp3', villager_hurt:'villager.mp3', villager_die:'villager.mp3'};
+function loadSoundFiles(){
+  if(sfLoaded) return; sfLoaded = true;
+  const c = acx();
+  const grab = (k, f) => { const get = u => fetch(u).then(r => { if(!r.ok) throw 0; return r.arrayBuffer(); });
+    get('sounds/' + f).catch(() => get(f)).then(bf => c.decodeAudioData(bf)).then(buf => SFILE[k].push(buf)).catch(() => {}); };
+  const load = m => { for(const k in m){ if(!SFILE[k]) SFILE[k] = []; [].concat(m[k]).forEach(f => grab(k, f)); } };
+  try{
+    load(SMAN);
+    fetch('sounds/manifest.json').then(r => r.ok ? r.json() : null).then(m => { if(m){ for(const k in m) SFILE[k] = []; load(m); } }).catch(() => {});
+  }catch(e){}
+}
+function playFile(k, v){
+  const L = SFILE[k]; if(!L || !L.length) return false;
+  const c = acx(), s = c.createBufferSource(), g = c.createGain(); s.buffer = L[(Math.random()*L.length) | 0]; s.playbackRate.value = R_(.92, 1.08);
+  g.gain.value = Math.min(1, (v === undefined ? 1 : v)*cfg.vol); s.connect(g); g.connect(c.destination); s.start(); return true;
+}
 function snd(name, vol){
   if(cfg.sfx === false || cfg.sndTools === false) return;
+  if(playFile(name, vol)) return;
   try{ const f = SND[name]; if(f) f(vol === undefined ? 1 : vol); }catch(e){}
 }
 let matTab = null;
@@ -4537,7 +4596,7 @@ function matOf(b){
     const M = {wood:1, stone:2, dirt:3, sand:4, gravel:5, glass:6, metal:7, wool:8, leaf:9, snow:10};
     for(const id in NAMES){
       const nm = NAMES[id] || ''; let m = 2;
-      if(/Plank|Log|Wood|Door|Fence|Bookshelf|Crafting|Chest|Ladder|Bed|Sign|Boat|Barrel|Table|Trapdoor|Jukebox|Note/i.test(nm)) m = 1;
+      if(/Plank|Log|Wood|Bamboo|Door|Fence|Bookshelf|Crafting|Chest|Ladder|Bed|Sign|Boat|Barrel|Table|Trapdoor|Jukebox|Note/i.test(nm)) m = 1;
       else if(/Dirt|Grass|Farmland|Mud|Clay|Podzol|Mycelium|Peat|Moss/i.test(nm)) m = 3;
       else if(/Sand$|^Sand|Soul/i.test(nm) && !/Stone|Sandstone/i.test(nm)) m = 4;
       else if(/Gravel/i.test(nm)) m = 5;
@@ -4557,12 +4616,17 @@ const MATN = [0, 'wood', 'stone', 'dirt', 'sand', 'gravel', 'glass', 'metal', 'w
 function blockSnd(b, act){
   if(cfg.sfx === false) return;
   const m = MATN[matOf(b)] || 'stone', v = act === 'break' ? 1 : act === 'place' ? .75 : .5;
-  try{ SND['m_' + m](v, act); }catch(e){}
+  try{ if(playFile(act + '_' + m, v)) return; SND['m_' + m](v, act); }catch(e){}
+}
+function stepSnd(b){
+  if(cfg.sfx === false) return;
+  const m = MATN[matOf(b)] || 'stone';
+  try{ if(playFile('step_' + m, .5)) return; SND['s_' + m](.6); }catch(e){}
 }
 function mobSnd(kind, act, vol){
   if(cfg.sfx === false || cfg.sndMobs === false) return;
   const key = kind + '_' + act, fb = act === 'hurt' ? 'generic_hurt' : act === 'die' ? 'generic_die' : null;
-  try{ const f = SND[key] || (fb && SND[fb]); if(f) f(vol === undefined ? 1 : vol); }catch(e){}
+  try{ if(playFile(key, vol)) return; const f = SND[key] || (fb && SND[fb]); if(f) f(vol === undefined ? 1 : vol); }catch(e){}
 }
 function sfx(kind, fq, vol){
   if(cfg.sfx === false) return;
@@ -4975,6 +5039,7 @@ function makeSpider(){
 const daylight = () => Math.sin(tod*Math.PI*2) > .1;
 const arrows = [], arrowGeo = new THREE.BoxGeometry(.05,.05,.5), arrowMat = new THREE.MeshBasicMaterial({color:0xcfc7b0});
 function shootArrow(a){
+  if(creative) return;
   const ox = a.x, oy = a.y + 1.5, oz = a.z;
   let dx = pos.x - ox, dy = pos.y + 1.2 - oy, dz = pos.z - oz;
   const L = Math.hypot(dx, dy, dz) || 1, sp = 17;
@@ -5811,6 +5876,7 @@ function openEnchant(){
 // ---- bosses ----
 const skullGeo = new THREE.BoxGeometry(.32, .32, .32), skullMat = new THREE.MeshBasicMaterial({color:0x151515}), fireMat = new THREE.MeshBasicMaterial({color:0xff7a1a}), breathMat = new THREE.MeshBasicMaterial({color:0xc050ff});
 function shootSkull(a, type){
+  if(creative) return;
   const ty0 = type || 'wither', sx = a.x, sy = a.y + (ty0 === 'wither' ? 2.4 : 1.6), sz = a.z, tx = pos.x - sx, ty = pos.y + 1.2 - sy, tz = pos.z - sz, L = Math.hypot(tx, ty, tz) || 1;
   const PR = {wither:[skullMat, 1, 2, 11, 'Wither ki khopdi se maare gaye!'], fire:[fireMat, .7, 1, 12, 'Blaze ke fireball se jal gaye!'], ghast:[fireMat, 2.2, 3, 8, 'Ghast ke fireball se mar gaye!'], breath:[breathMat, 1.6, 1, 10, 'Dragon ki saans se jal gaye!']}[ty0];
   const m = new THREE.Mesh(skullGeo, PR[0]); m.scale.setScalar(PR[1]); m.position.set(sx, sy, sz); scene.add(m);
@@ -6175,7 +6241,7 @@ function loop(now){
   updateMining(dt); updateDrops(dt); updateWeather(dt, headWater || dim !== 0); updateSkulls(dt); updateCrops(dt); updateGolemSpawner(dt); updateHostileSpawner(dt); updateArrows(dt); updateFurnaces(dt); updateRsTimers(dt); updateSpawners(dt); updatePearls(dt); updateParrows(dt);
   if(moving && onGround && !inWater){
     stepD += dt*sp;
-    if(stepD > 2.3){ stepD = 0; sfx('step', STEPF[getB(Math.floor(pos.x), Math.floor(pos.y - .2), Math.floor(pos.z))] || 600, .16); }
+    if(stepD > 1.7){ stepD = 0; stepSnd(getB(Math.floor(pos.x), Math.floor(pos.y - .2), Math.floor(pos.z))); }
   }
   if(onGround && !wasGround){
     const fh = Math.max(peakY - pos.y, impactV*impactV/44);
