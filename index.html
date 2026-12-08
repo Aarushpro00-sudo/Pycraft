@@ -3114,7 +3114,7 @@ function updateSky(headWater){
   ctex.offset.x = (cx + OX)/CTILE - .5*CR + time*.004;
   ctex.offset.y = -(cz + OZ)/CTILE - .5*CR;
   cloudMat2.color.setRGB(tr, tg, tb); cloudMat2.visible = !headWater;
-  handMat.color.setRGB(tr, tg, tb);
+  handMat.color.setRGB(Math.max(tr, .72), Math.max(tg, .72), Math.max(tb, .72));
   starMat.opacity = Math.max(0, 1 - df*1.6);
   for(const c of clouds){
     const px = cx + ((((c.x + time*2 - cx + 150) % 300) + 300) % 300) - 150;
@@ -5384,7 +5384,7 @@ function updateMining(dt){
 }
 // ================= Main loop =================
 // ----- Haath mein pakda item (cube ya chapta item) -----
-const handMat = new THREE.MeshBasicMaterial({map:tex, vertexColors:true, alphaTest:.5, depthTest:false, fog:false, side:THREE.DoubleSide});
+const handMat = new THREE.MeshBasicMaterial({map:tex, vertexColors:true, alphaTest:.5, depthTest:false, fog:false, side:THREE.DoubleSide, transparent:true});
 const extPix = {};
 function itemPixels(tile){
   if(extPix[tile] !== undefined) return extPix[tile];
@@ -5506,14 +5506,53 @@ const PMP = .05625, pm = new THREE.Group();
 function pmPart(w,h,d,u,v,px,py,pz,gy){ const geo = pmBox(w,h,d,u,v,PMP); geo.translate(0, gy, 0); const m = new THREE.Mesh(geo, skinMat); m.position.set(px,py,pz); pm.add(m); return m; }
 const pmHead = pmPart(8,8,8,0,0, 0, 12*PMP*2, 0, 4*PMP), pmBody = pmPart(8,12,4,16,16, 0, 12*PMP + 6*PMP, 0, 0), pmArmR = pmPart(4,12,4,40,16, 6*PMP, 24*PMP, 0, -6*PMP), pmArmL = pmPart(4,12,4,40,16, -6*PMP, 24*PMP, 0, -6*PMP), pmLegR = pmPart(4,12,4,0,16, 2*PMP, 12*PMP, 0, -6*PMP), pmLegL = pmPart(4,12,4,0,16, -2*PMP, 12*PMP, 0, -6*PMP);
 pm.visible = false; scene.add(pm);
+
+// ---- v34: armor player model par (aapke Minecraft_riged_model zip ki armor textures) ----
+const ARM_SRC = {iron1:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAAAgCAYAAACinX6EAAAABGdBTUEAALGPC/xhBQAAAAlwSFlzAAAOwQAADsEBuJFr7QAAA+pJREFUaEPt2YdOKzEQBVD+/4eQ6DX0TkJvAr7DT8fSRSvES4TEbhKCJSu76zZz58547MzNjShbW1tleXm57O3tlY2NjdLr9crh4WHZ3t4u2kaNn/p2yjbL3d1dub6+Lre3txWMqVdwlAIB4P39vdzf39cKgLOzs8qCUeOnvj0AsPjNzU1V/uLiolxeXpaFhYXfD8Dm5uaH4ldXV6Xf71frDwaD2YgBlH18fCx8HwtUz77NTBCM32OAyhV8Oz09/f0uINKztCro8fv19fX6vra2Nv0ArKysFH6u2ucPDg7q9kZZiqr7+/tV4d3d3fqsbWdnp+YDvqUa61nOsLq6WhYXF+uvOXw3r9+sNxEAUiyFX4vy2e4omXbfBT7R//z8vAbDKJbxGSdGPD09VYCaeYTxxpmLKwFq7NskqygPDw+1CnKJ9iwVi/rN99A/2aDx4kKCo2fKYlQANDaKa7OVYsfYAaAk4QQ0AlIKNVmf0k2aUhTNI7S+oTM2AJNiagDwjdXzzRoqsKwxdgAomSC3tLQ0VCCURelhQlNYv8QKc9tK1SRSlFf1GTsAbQsQcLFA/ADEyclJZc5M5BEBGDO4T3aOtoH/m/+nEEDX5AGTQFmyJAfhTj+l53/nESRF+yQyrS84YgGBWmGYTk6jghff9TsJub9tWTAlTyeZJOtLWNRR22QX7MBELmCrnQSXnMOOo6OjypK4y1cJTs4PBNePFe0IOR98Bs8c/D3niuQrfo1LLLCdZm5ymLeZvbZuFOmuIpvMnu+9meZSRuJDcIFLkXITPOPDtJw09cnWmbMGkPVLsV7GZ03jUzq5siNE7gk852xBCLfJEZjCSa9lhN5Zt9nfPA5UyvPzcx3Lwor0+fj4uFo3AIY9ac/8zffWGUCIXJIQIAqjovxfySkSQKibg1PcRh8HMSzRlqxRpGdhc1nD/M314k4Z55QKIKdaABrfOgAUen19rZYjXChIkeT+OQlmO81ZgEtQQr+wKBGexc2VMRQDGBD4unWNDyiYYleICxnXiQtAmbCsloAU5YGC6rlLyB8rvlOUgGide4SwIAB1clqEImRZwm+ebXl8OELLASCfd7c9atsMaJ3ClFJeXl4+DireRWuUmp+fr+382XuCFgvy6alnAKVyg4NyrBp/pCyLAyNXWBgTquaOMGmyNoCgMFrrFzcwPj6P+rk34AJvb2+13+dbo04yPVYUpbOP56DhPclKM2hhTIQFzlcU9T03P4kPw7I27mde4HG1To/MrJc/PDCBTyuUZingaM8lqNiQ251hQYqFc6fYvEZr3ae/u0AuOG0f2VeB0Lz+pkzcIdZK0vHd9Sat/z8kt7rg3PU99QAAAABJRU5ErkJggg==",iron2:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAAAgCAYAAACinX6EAAAABGdBTUEAALGPC/xhBQAAAAlwSFlzAAAOwwAADsMBx2+oZAAAAitJREFUaEPt1+luYjEMBeC+/wshlrLvaxGUll08SUZfNK5G87caNJREskjudVDOsX2c+/JSRmGgMFAYKAwUBgoDhYHCQGGgMFAYKAwUBgoDT8/AaDRKs9ksLZfLtF6v09MRMplMknE8HhMyno6A1WqVrtdrNvOnI0D6Az6fz5Ns+PEEtFqt1G6303g8TpvNJtf/YrHI4IfDYS6DwWCQfbrdbja+9IFOPDxBwLy/v6fPz88M1to81v1+P318fKS3t7dkjgz+2+02rx+eACAAOhwOGZzIm59OpzxnBNGar6zY7XZ5D/+HJ0BKizbQog+wNYDKg4k20N73er203++zIePhCQDkcrl8RRwo4Bmwah8hMoA2qH1kyQp68fAEAKzGgZTS1kj5cy36BA8ZzWYzv0PajyBAuxNNUQWImYv06+trVn2A3QtkQKy9r9frj58BQInm7XbLvT+6AoAiXqlUcntk1lEi0QVohszRJZBTrVbzb2QT/06nkwW0VqvluW6jvOhLCK9zuH/4nzjHXTQm7gAO6GCi6lCh+MA0Go2vgzqcw06n00wWv7g6x70hP/g9oqPIItnFx1BW5rH/7z0hyv+9xoii7AAImPiWANgz+sLoShDgnQxSYgg3iC7/0B977pIB32VYFgATmhGE0JX4poguI2viXnE+n3OqIyU0KNqx/4ou9N3z/fP9SigiB0xcpERSKQGthQIpQ/iLrmdqHoH2yyL+1nzZPb5FfgGqIcB/amIs7QAAAABJRU5ErkJggg==",dia1:"data:image/png;base64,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",dia2:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAAAgCAYAAACinX6EAAAABGdBTUEAALGPC/xhBQAAAAlwSFlzAAAOwwAADsMBx2+oZAAAAlFJREFUaEPtl3srRUEUxX0c7+vNxWdVUpIUSfIub5JXyCtv8iZJkbTNb3U28q/cHHempjtzzsxt1tprrz2noCC2yEBkIDIQGYgMRAYiA5GByEBkIDIQGYgMRAbynoGKlTGr2pq1moNFqz1bt7wjpHJj0mhNLxcGGXlHQM3RsjXbnTrjvCNA8g/Aq3fmDTX8ewJKx7utdKLHKtfGre5yS/lfvbcg8BVLo0qDzOKw1pTN9KmzFn/AJ1JPEGDqb3ct+3gssMwZ+zyzMGgND4dWe7JqjCGD9fXX25qnngBAAKjx+VzgiDzjptcrjekYInPWooqG+33tYX3qCUDSRBvQRB/AzAGo9AidaAOa9+Vz/ZZ9OlWHjNQTABAc3yMOKEk8dMCS+xDCe7yB3JdCgirwi9QTIEmHHAckkmauCH+ZE30MDzJKxrr0DtL+BQGUO6JJVAFEZ0ykS0Y65foOGAX4nPfFA+3pVwCg/OKj2p9UBQAS8cKeFpVHOvOPFEmqAJ6BcqgSkFPU16pfVxPry6Z6ZaBF/W0aU22UXsFf3Hg5B/cP/sfPkROP8TuAHD4cjKhyKHd8wBQPdXweNJDEYas2p0UW6z6uzsm9QQ+S5hUFFaEuQNFIK8a+//seN+U/7zFEEXUACDD+LQFgnuEv8pjgK06AqkxQECkG4TRMl/XuP+zJiQJ+yrBSJoBxz3BC8BVPLa8yUk1yr2h+u5HUIcU9yMsx/+VV6Kfn+/X9pJBHDjB+kSKSpBKgKaGARCFaH6LLM3IeAtmPiuQHYa6LV+i5+BZ5B/tRLuR5vOpFAAAAAElFTkSuQmCC",gold1:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAAAgCAYAAACinX6EAAAABGdBTUEAALGPC/xhBQAAAAlwSFlzAAAOwgAADsIBFShKgAAABCtJREFUaEPtmetOE1EUhfsaWqCFQt//EfxjNBqj0RiN0WiMBoQiYLlVoMf9rTmrTAx2QsJMW+okJ9M59732fbfVqngO3q6l3Wft9OtTJ+2/Xk2H79fS8dduOni3lhirWr/w4xBbfq4uttLF6Wa6Gm0JjIUnsIqAawD6aXy5pQYAZ3sbkoKq9Qs/bgDg+OXZpog/399Io4Ne2nn88P4D8PPN6oTwi+PNNDrsifu/h73lsAEQm1I/oftIgVr8pm9pjKD1HgmgoQr0ne6s338VwNLDabUweuj9/qsVfQ9eriw+AHvP2wk9p+Hnh1+6cm8QC6G04eeOCD762Cl+x9jRhyIeoM+NtfwmZhi8WEk/nrT1Zg/62Ze3z5sLACHs+unLytvdQaTH6cfwYf3PB+EFwhiaMK/3OtsIACrHEVof69gLVQKombtJuMIzHoefj4aRs7WHU+Yob/db/B0Nsh67YML5DbFI1ARA7EcmnDFcKdIxcwAgEsIwaFwQohBNuA/RZTGFUMTcl2buRH1CzAETwmgGgD647j6BQCQZnoQzZg4ARNrI7T5tT70QIotIT7s0BDPPtoK9caU0B1JyqdGYM3MA6r6AwUUKsB8Acbq9LslZijjCACMZqI89R93A/9//rhBAXB0HzIPIchfHIKjTXdH5z31kJAl8ciBT+4EVB2CoeWBMI9koxgvd5T0PsT9uGWPKfRqJJBUXRMBCq3KTTUiHwu6IH3C186CSLaTj5FtXUjJRlxsCHOcPXJx5cBGP4Pzgb/AgEn13XuF4hTfrbAvkTnNuwj3Ytxy91s4Uwl0eokn7fL7LYS7EEPhw8aK+kBRyK+HK6y1pzjSZY9fpXAOQmeeH87zeZ7J+Mt5EyY5LuE7Ab+cWXIJqsi8MwQ6vlTfEN9wtz2cfEqriiYJLDrUFcITPJ9/XxV0DaOnxuPcvf9cuAVzCRRJlj5lDyhojJ+BxFglAiK4TJ6sNc5SIhZQw5qgRSw+H2Ysz2L98ntXJ68hSC4D6aqyvHQAI4jA4x+UsghDi2F8SkhMtLuhcAJWACM3L1SZbeOZLHbILVi0COxMgyObEuYoqMyjYAryCVUiZahMqAMpcFq7ZIJl4QFF6nWsJ/mOFfgjlgoi16wiWAgPUSLYoixrIKoOLt3/j8tBhX5oYAOT9TbWHVrcE1C7CEGWj40SFb6w1IrX96IGGVcCIbxstcTB0euElAKJcwUHk4Kr1UTodRggwXMICJIuqa4QOkxkDEERYYk2VyWoQOm6dR/RdN0AFbENsK3hjOJuJ9IKLHGY/7kRD5a8crJSNFhKjMnmMA85NIkq/Kz+2D9OiNtSPfQEPVWs0ZZZVzn94IAmFTkegElyEU4DDuIug2AZXd6YZKTjsmmK5jFa7Tt/2ABc4cR/2q4BQLn9DjNXB3HLQcdvz5m3+H9yKuCnmFMQuAAAAAElFTkSuQmCC",gold2:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAAAgCAYAAACinX6EAAAABGdBTUEAALGPC/xhBQAAAAlwSFlzAAAOwwAADsMBx2+oZAAAAkFJREFUaEPtl/tKQkEQxn2NUo933/8RgoiiiKKIIooiCs1LappmXqb9jY5E/0rS8czC4s45s7LfNzPf7EmlfDgDzoAz4Aw4A86AM+AMOAPOgDPgDDgDzkDiGejdRtJ/zMvHS0FGzaIkjpD3+5wwZpOKQEbiCBjWCgF+VSfrxBFA+gN88JQXsmHrCWidZqR1lpHeXU4+28VF/T8vwHdvIi2DznWkPu2LrE580Qd0IvYEAWbcLclkWFaw2KzN7lxFMhmUZVgvCGvIwH/cKakdewIAAaDZuKLgiDzr+bSia7WDIGLjS1Z89QMBYQ/+sSeAlCbagCb6AMYGoJZHmEQb0Lx/u8zKdFTWCRmxJwAgKL5FHFCa4mECltqHEN6jDdQ+ZJEV6EXsCQAwNQ5IUhobUn7aRB/Bg4zmSVrfQdpWEEC7I5pEFUBM1kS6cZxW1TfAZIDZvH89TMc/AwBlFx/IsK4AQCJe29vR9sjEXpXIsgugGWQOXQJy6vu7+mvZhH/7PKMCWj8I78KabqPlFfTFhJdzcP/gf+wcG9EYuwNwQA5GVDmUKT5gGkeLZ4DlcBy2/5BTsvCzq7PdG/TBclhHIYvILnwYlBVr2/97j4nyv9cYokh2AAgw9i0BYJ6pvoSJrhgB2mVCBlFiEM5AdPE3/WHPRjJgXYa1ZAIY0wwjBF2x0rIuQ9as7hXzqmaTas5Sg6wd81/WhdY935/vp4QscoCxixSRpGwATQsFJBmibTVEl2fUPASynyzCH1sJCXMT3yLfieFMjfMeSEQAAAAASUVORK5CYII="};
+const ARM_TEX = {};
+for(const k in ARM_SRC){ const im = new Image(), t = new THREE.Texture(im); t.magFilter = THREE.NearestFilter; t.minFilter = THREE.NearestFilter; im.onload = () => { t.needsUpdate = true; }; im.src = ARM_SRC[k]; ARM_TEX[k] = t; }
+// tier: 0 leather, 1 iron, 2 diamond, 3 gold, 4 copper, 5 netherite -> [texture set, tint]
+const ARM_TIER = [['iron', 0xa8693a], ['iron', 0xffffff], ['dia', 0xffffff], ['gold', 0xffffff], ['iron', 0xe08060], ['iron', 0x544a52]];
+const armTierOf = id => id >= ARMX ? 3 + ((id - ARMX) >> 2) : ((id - 97) >> 2);
+const armMats = {};
+function armMat(tier, layer, over){
+  const key = tier + '_' + layer + (over ? 'o' : ''); if(armMats[key]) return armMats[key];
+  const [set, tint] = ARM_TIER[tier], m = new THREE.MeshBasicMaterial({map:ARM_TEX[set + layer], color:tint, transparent:true, alphaTest:.1, side:THREE.DoubleSide, depthTest:!over, fog:false});
+  return armMats[key] = m;
+}
+function armOverlay(parent, w, h, d, u, v, gy, grow, layer, piece, rot){
+  const g = pmBox(w, h, d, u, v, PMP*grow); g.translate(0, gy, 0);
+  const m = new THREE.Mesh(g, armMat(1, layer)); m.visible = false; m.userData = {layer, piece}; m.renderOrder = 3; parent.add(m); return m;
+}
+const ARM_OV = [
+  armOverlay(pmHead, 8, 8, 8, 0, 0, 4*PMP, 1.16, 1, 0), armOverlay(pmBody, 8, 12, 4, 16, 16, 0, 1.15, 1, 1),
+  armOverlay(pmArmR, 4, 12, 4, 40, 16, -6*PMP, 1.15, 1, 1), armOverlay(pmArmL, 4, 12, 4, 40, 16, -6*PMP, 1.15, 1, 1),
+  armOverlay(pmBody, 8, 12, 4, 16, 16, 0, 1.08, 2, 2), armOverlay(pmLegR, 4, 12, 4, 0, 16, -6*PMP, 1.08, 2, 2), armOverlay(pmLegL, 4, 12, 4, 0, 16, -6*PMP, 1.08, 2, 2),
+  armOverlay(pmLegR, 4, 12, 4, 0, 16, -6*PMP, 1.15, 1, 3), armOverlay(pmLegL, 4, 12, 4, 0, 16, -6*PMP, 1.15, 1, 3)
+];
+// pehle-vyakti haath par chestplate ki aasteen
+const fpArmGeo2 = pmBox(4,12,4,40,16,.045*1.12); fpArmGeo2.rotateX(Math.PI/2); fpArmGeo2.translate(0, 0, -.27);
+const fpSleeve = new THREE.Mesh(fpArmGeo2, armMat(1, 1, true)); fpSleeve.visible = false; fpSleeve.renderOrder = 50; fpSleeve.frustumCulled = false;
+let lastArmKey = '';
+function updateArmorModel(){
+  const key = armor.join(',');
+  if(key === lastArmKey) return; lastArmKey = key;
+  for(const m of ARM_OV){
+    const id = armor[m.userData.piece];
+    m.visible = !!id;
+    if(id) m.material = armMat(armTierOf(id), m.userData.layer);
+  }
+  const c = armor[1]; fpSleeve.visible = !!c; if(c) fpSleeve.material = armMat(armTierOf(c), 1, true);
+}
 // pehle-vyakti (first person) haath
 const fpArmGeo = pmBox(4,12,4,40,16,.045); fpArmGeo.rotateX(Math.PI/2); fpArmGeo.translate(0, 0, -.27);
-const fpArm = new THREE.Mesh(fpArmGeo, new THREE.MeshBasicMaterial({map:skinTex, depthTest:false, fog:false}));
-fpArm.renderOrder = 49; fpArm.frustumCulled = false; fpArm.position.set(.34, -.4, -.15); fpArm.rotation.set(.3, .18, -.06); camera.add(fpArm);
+const fpArm = new THREE.Mesh(fpArmGeo, new THREE.MeshBasicMaterial({map:skinTex, depthTest:false, fog:false, transparent:true}));
+fpArm.renderOrder = 49; fpArm.frustumCulled = false; fpArm.position.set(.34, -.4, -.15); fpArm.rotation.set(.3, .18, -.06); camera.add(fpArm); fpArm.add(fpSleeve);
 const fpArmL = new THREE.Mesh(fpArmGeo, fpArm.material);   // doosra (off) haath, bayein taraf
 fpArmL.renderOrder = 49; fpArmL.frustumCulled = false; fpArmL.position.set(-.36, -.46, -.15); fpArmL.rotation.set(.3, -.2, .08); camera.add(fpArmL);
 function updatePlayerModel(dt, moving, sp){
-  fpArm.visible = viewMode === 0 && cfg.hand !== false && cfg.showArm !== false && !riding;
+  updateArmorModel();
+  fpArm.visible = viewMode === 0 && cfg.hand !== false && cfg.showArm !== false && !riding && !hot[sel];
   fpArmL.visible = false;   // sirf main haath dikhao
   pm.visible = viewMode !== 0;
   if(viewMode === 0){
@@ -5595,7 +5634,7 @@ function refreshHeld(){
   geo.setIndex(buf.i);
   handMesh = new THREE.Mesh(geo, handMat);
   handMesh.renderOrder = 50; handMesh.frustumCulled = false;
-  const bx0 = cube ? .5 : .36, by0 = cube ? -.46 : -.2, bz0 = cube ? -.8 : -.78, s = cube ? .42 : .46;
+  const bx0 = cube ? .5 : .42, by0 = cube ? -.46 : -.24, bz0 = cube ? -.8 : -.8, s = cube ? .42 : .56;
   handMesh.scale.set(s, s, s);
   handMesh.userData = {bx:bx0, by:by0, bz:bz0, rx:cube ? .25 : -.1, ry:cube ? -.6 : -.4, rz:cube ? 0 : -.15};
   handMesh.rotation.set(handMesh.userData.rx, handMesh.userData.ry, handMesh.userData.rz);
