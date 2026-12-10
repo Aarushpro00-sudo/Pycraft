@@ -2666,7 +2666,7 @@ const VSK_B64 = "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAvYtyvYtyvYtyvYtyvYtyvYtyvYtytXt
 let vilBase = null;
 function villagerCv(idx){
   const P = PROFS[idx], c = document.createElement('canvas'); c.width = 64; c.height = 64; const g = c.getContext('2d');
-  const regs = [[0, 0, 32, 18], [24, 0, 8, 6], [16, 20, 28, 18], [0, 38, 28, 26], [44, 22, 16, 8], [40, 38, 24, 8], [0, 22, 16, 16]];
+  const regs = [[0, 0, 32, 18], [24, 0, 8, 6], [16, 20, 28, 18], [0, 38, 28, 26], [44, 22, 16, 12], [40, 38, 24, 8], [0, 22, 16, 16]];
   try{
     if(!vilBase){ const bs = atob(VSK_B64), a = new Uint8Array(64*64*4); for(let i=0;i<4096;i++){ a[i*4] = bs.charCodeAt(i*3); a[i*4+1] = bs.charCodeAt(i*3+1); a[i*4+2] = bs.charCodeAt(i*3+2); } vilBase = a; }
     const im = g.createImageData(64,64), d = im.data, rr = P.robe >> 16 & 255, rg = P.robe >> 8 & 255, rb = P.robe & 255;
@@ -2688,6 +2688,7 @@ function makeVillager(prof){
   T(8,12,6,16,20, 0,18,0);
   T(8,20,6,0,38, 0,14,0, 0, 1.05);
   { const am = T(8,4,4,40,38, 0,18.2,-3.3); am.rotation.x = .75; }
+  for(const sx of [-1,1]){ const sm = T(4,8,4,44,22, sx*6,19.65,-1.87); sm.rotation.x = .785; }
   for(const sx of [-1,1]){ const g2 = pmBox(4,12,4,0,22,K,64,64); g2.translate(0, -6*K, 0); const m = new THREE.Mesh(g2, mat); m.position.set(sx*2*K, 12*K, 0); grp.add(m); legs.push(m); }
   if(idx === SIPAHI){
     part(grp,.54,.12,.54,0xc4c8d0, 0,34*K - .02,0); part(grp,.54,.05,.12,0x9a9ea6, 0,34*K - .12,-.26); part(grp,.1,.12,.12,0xaa2222, 0,34*K + .08,0);
