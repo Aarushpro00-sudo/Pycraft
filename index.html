@@ -2872,7 +2872,7 @@ function updateAnimals(dt){
     a.phase += spd*dt*6;
     a.sndT = (a.sndT === undefined ? 2 + Math.random()*10 : a.sndT) - dt;
     if(a.sndT <= 0){ a.sndT = 7 + Math.random()*12; const dd = Math.hypot(a.x - pos.x, a.z - pos.z); if(dd < 20) mobSnd(a.kind, 'idle', Math.max(.1, 1 - dd/20)); }
-    if(a.kind === 'sheep' && spd > .3){ a.stpT = (a.stpT || 0) - dt; if(a.stpT <= 0){ a.stpT = .55; const d3 = Math.hypot(a.x - pos.x, a.z - pos.z); if(d3 < 12) mobSnd('sheep', 'step', Math.max(.1, .6 - d3/20)); } }
+    if((a.kind === 'sheep' || a.kind === 'skeleton') && spd > .3){ a.stpT = (a.stpT || 0) - dt; if(a.stpT <= 0){ a.stpT = .55; const d3 = Math.hypot(a.x - pos.x, a.z - pos.z); if(d3 < 12) mobSnd(a.kind, 'step', Math.max(.1, .6 - d3/20)); } }
     if(a.kind === 'dragon'){ a.flapT = (a.flapT === undefined ? 1 : a.flapT) - dt; if(a.flapT <= 0){ a.flapT = 2.6; const dd2 = Math.hypot(a.x - pos.x, a.z - pos.z); if(dd2 < 70) mobSnd('dragon', 'flap', Math.max(.15, 1 - dd2/70)); } }
     for(let k=0; k<a.legs.length; k++){
       const L = a.legs[k], dg = L.position.x*L.position.z;
@@ -2905,8 +2905,9 @@ function hurtAnimal(a, dmg){
     const hn = NAMES[hot[sel]] || '', ck = a.kind + '_' + (a.hp <= 0 ? 'die' : 'hurt'), hasF = SFILE[ck] && SFILE[ck].length;
     if(meleeNow){
       const crit = vy < -1 && !onGround && !inWater, hk = crit ? 'crit' : /Sword/.test(hn) ? 'sword_hit' : /Axe/.test(hn) ? 'axe' : 'hit';
-      snd(hk, .9);
-      if(hasF || !(SFILE[hk] && SFILE[hk].length)) mobSnd(a.kind, a.hp <= 0 ? 'die' : 'hurt', .9);
+      if(crit) snd('crit', .9);
+      else if(hasF) mobSnd(a.kind, a.hp <= 0 ? 'die' : 'hurt', .9);
+      else snd(hk, .9);
     } else mobSnd(a.kind, a.hp <= 0 ? 'die' : 'hurt', .9);
   }
   const dx = a.x - pos.x, dz = a.z - pos.z, L = Math.hypot(dx,dz) || 1;
@@ -4611,7 +4612,9 @@ const SMAN = {hurt:'damage.mp3', eat:'eating.mp3', click:'click.mp3', villager_i
   creeper_hurt:'Creeper_hurt1.ogg', creeper_die:'Creeper_death.ogg', creeper_fuse:'Creeper_fuse.ogg',
   dragon_idle:'Ender_dragon_idle1.ogg', dragon_hurt:'Ender_dragon_hurt1.ogg', dragon_die:'Ender_dragon_death.ogg', dragon_flap:'Ender_dragon_flap6.ogg',
   fish_flop:'Fish_flop4.ogg.mp3', fish_hurt:'Fish_hurt2.ogg.mp3',
-  zombie_idle:'zombie.mp3', zombie_hurt:'zombie.mp3', zombie_die:'zombie.mp3', enderman_idle:'Enderman.mp3',
+  zombie_idle:'zombie.mp3', zombie_hurt:'zombie.mp3', zombie_die:['Zombie_death.ogg'],
+  skeleton_idle:'Skeleton_idle3.ogg', skeleton_hurt:['Skeleton_hurt1.ogg','Skeleton_hurt2.ogg','Skeleton_hurt3.ogg','Skeleton_hurt4.ogg'], skeleton_die:'Skeleton_death.ogg', skeleton_step:'Skeleton_step4.ogg',
+  spider_idle:['Spider_idle3.ogg','Spider_idle4.ogg'], spider_die:'Spider_death.ogg', enderman_idle:'Enderman.mp3',
   step_grass:'Grass_walking.mp3', step_dirt:'Grass_walking.mp3', break_glass:'Glass_break.mp3'};
 function loadSoundFiles(){
   if(sfLoaded) return; sfLoaded = true;
@@ -4640,7 +4643,6 @@ function playFile(k, v, o){
 function snd(name, vol){
   if(cfg.sfx === false || cfg.sndTools === false) return;
   if(playFile(name, vol)) return;
-  try{ const f = SND[name]; if(f) f(vol === undefined ? 1 : vol); }catch(e){}
 }
 let matTab = null;
 function matOf(b){
@@ -4669,25 +4671,23 @@ const MATN = [0, 'wood', 'stone', 'dirt', 'sand', 'gravel', 'glass', 'metal', 'w
 function blockSnd(b, act){
   if(cfg.sfx === false) return;
   const m = MATN[matOf(b)] || 'stone', v = act === 'break' ? 1 : act === 'place' ? .75 : .5;
-  try{ if(playFile(act + '_' + m, v)) return; SND['m_' + m](v, act); }catch(e){}
+  try{ playFile(act + '_' + m, v); }catch(e){}
 }
 function stepSnd(b){
   if(cfg.sfx === false) return;
   const m = MATN[matOf(b)] || 'stone';
-  try{ if(playFile('step_' + m, .6, {dur:.3, single:true})) return; SND['s_' + m](.6); }catch(e){}
+  try{ playFile('step_' + m, .6, {dur:.3, single:true}); }catch(e){}
 }
 function mobSnd(kind, act, vol){
   if(cfg.sfx === false || cfg.sndMobs === false) return;
   const key = kind + '_' + act, fb = act === 'hurt' ? 'generic_hurt' : act === 'die' ? 'generic_die' : null;
-  try{ if(playFile(key, vol)) return; const f = SND[key] || (fb && SND[fb]); if(f) f(vol === undefined ? 1 : vol); }catch(e){}
+  try{ playFile(key, vol); }catch(e){}
 }
 function sfx(kind, fq, vol){
   if(cfg.sfx === false) return;
   try{
     const c = acx();
     if(kind === 'splash'){ snd('splash', (vol || .5)*1.4); return; }
-    const n = Math.floor(c.sampleRate * (kind === 'break' ? .12 : .08)), v = vol || .5;
-    _noise(kind === 'break' ? .12 : .08, 'lowpass', fq || (kind === 'break' ? 900 : 500), 200, v*1.2);
   }catch(e){}
 }
 const partGeo = new THREE.BoxGeometry(.12, .12, .12);
