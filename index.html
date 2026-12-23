@@ -47,11 +47,11 @@
   #jump{right:24px;bottom:40px;width:64px;height:64px}
   #mode{right:24px;bottom:120px;width:64px;height:64px}
   #invBtn{right:24px;bottom:200px;width:64px;height:48px;font-size:18px}
-  #bar{position:fixed;bottom:6px;left:50%;transform:translateX(-50%);display:flex;gap:3px;z-index:3;padding:3px;background:rgba(0,0,0,.35);border-radius:6px}
+  #bar{position:fixed;bottom:6px;left:50%;transform:translateX(-50%);display:flex;gap:3px;z-index:3;padding:3px;background:rgba(0,0,0,.45);border-radius:0;border:2px solid #222}
   @media (max-width:560px){#joy{bottom:64px} #jump{bottom:64px} #mode{bottom:144px} #invBtn{bottom:224px} #flyBtn{bottom:284px}}
-  .slot{position:relative;width:32px;height:32px;border:3px solid rgba(255,255,255,.5);border-radius:6px;box-sizing:border-box;
+  .slot{position:relative;width:32px;height:32px;border:2px solid #555;border-radius:0;box-sizing:border-box;
     background-size:100% 100%;image-rendering:pixelated;background-color:#444}
-  .slot.sel{border-color:#fff;transform:scale(1.15)}
+  .slot.sel{border:3px solid #fff;box-shadow:0 0 0 2px #000;transform:scale(1.08);z-index:1}
   .slot span{position:absolute;right:1px;bottom:-1px;font-size:9px;color:#fff;text-shadow:0 1px 2px #000,0 0 3px #000}
   #msg{position:fixed;top:110px;left:0;right:0;text-align:center;color:#fff;font-size:13px;
     text-shadow:0 1px 3px #000;z-index:7;pointer-events:none}
@@ -2391,9 +2391,15 @@ function castRay(maxD, liquid){
   }
   return null;
 }
-const outline = new THREE.LineSegments(
-  new THREE.EdgesGeometry(new THREE.BoxGeometry(1.006, 1.006, 1.006)),
-  new THREE.LineBasicMaterial({color:0x000000}));
+const outline = new THREE.Group();
+{
+  const om = new THREE.MeshBasicMaterial({color:0x000000, transparent:true, opacity:.85}), T = .028, E = 1.004, h = E/2;
+  for(const a of [-h, h]) for(const b of [-h, h]){
+    const mx = new THREE.Mesh(new THREE.BoxGeometry(E + T, T, T), om); mx.position.set(0, a, b); outline.add(mx);
+    const my = new THREE.Mesh(new THREE.BoxGeometry(T, E + T, T), om); my.position.set(a, 0, b); outline.add(my);
+    const mz = new THREE.Mesh(new THREE.BoxGeometry(T, T, E + T), om); mz.position.set(a, b, 0); outline.add(mz);
+  }
+}
 outline.visible = false;
 scene.add(outline);
 
@@ -2968,9 +2974,15 @@ function hitAnimal(maxD){
     const cx = a.x - ox, cy = a.y + K.h/2 - oy, cz = a.z - oz;
     const t = cx*dx + cy*dy + cz*dz;
     if(t < 0 || t > bt) continue;
-    const rad = Math.max(K.r, K.h/2)*1.05 + .1;
-    const qx = cx - dx*t, qy = cy - dy*t, qz = cz - dz*t;
-    if(qx*qx + qy*qy + qz*qz < rad*rad){ best = a; bt = t; }
+    // Minecraft jaisa box hitbox (slab test)
+    const hw = K.r + .05, tx0 = a.x - hw - ox, tx1 = a.x + hw - ox, ty0 = a.y - oy, ty1 = a.y + K.h - oy, tz0 = a.z - hw - oz, tz1 = a.z + hw - oz;
+    let tn = 0, tf = bt, ok = true;
+    for(const [d0, lo, hi] of [[dx, tx0, tx1], [dy, ty0, ty1], [dz, tz0, tz1]]){
+      if(Math.abs(d0) < 1e-6){ if(lo > 0 || hi < 0){ ok = false; break; } continue; }
+      let t1 = lo/d0, t2 = hi/d0; if(t1 > t2){ const q = t1; t1 = t2; t2 = q; }
+      if(t1 > tn) tn = t1; if(t2 < tf) tf = t2; if(tn > tf){ ok = false; break; }
+    }
+    if(ok && tn < bt){ best = a; bt = tn; }
   }
   return best;
 }
